@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDUCARE — School, College &amp; Online Learning Management System</title>
+<meta name="description" content="EDUCARE is a complete education management platform — admissions, courses, attendance, exams, fees, library, and portals for students, teachers, parents and admins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,450;9..144,560;9..144,650&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --navy:#0A1B3D;
+  --navy-2:#122a5e;
+  --royal:#2452C9;
+  --royal-light:#4d74e0;
+  --gold:#C9A24B;
+  --gold-light:#e6c877;
+  --paper:#F5F6FA;
+  --card:#FFFFFF;
+  --ink:#101a30;
+  --muted:#5b6478;
+  --line:#e3e6ef;
+  --ok:#1f9d68;
+  --warn:#d97706;
+  --bad:#d1453b;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(10,27,61,.04), 0 8px 24px -12px rgba(10,27,61,.14);
+  --shadow-lg:0 20px 60px -20px rgba(10,27,61,.35);
+  --ff-display:'Fraunces', serif;
+  --ff-body:'Inter', system-ui, sans-serif;
+  --ff-mono:'IBM Plex Mono', monospace;
+}
+[data-theme="dark"]{
+  --paper:#0A1120;
+  --card:#111c33;
+  --ink:#eef1f8;
+  --muted:#9aa4bd;
+  --line:#22304e;
+  --navy:#060d1e;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--ff-body);
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  transition:background .3s ease, color .3s ease;
+  overflow-x:hidden;
+}
+img{max-width:100%; display:block;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+ul{list-style:none;}
+::selection{background:var(--gold-light); color:var(--navy);}
+.container{max-width:1240px; margin:0 auto; padding:0 28px;}
+.eyebrow{
+  font-family:var(--ff-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--royal); display:inline-flex; align-items:center; gap:8px; font-weight:600;
+}
+.eyebrow::before{content:''; width:18px; height:1.5px; background:var(--gold);}
+h1,h2,h3,h4{font-family:var(--ff-display); font-weight:560; line-height:1.08; letter-spacing:-.01em;}
+.section-title{font-size:clamp(28px,3.4vw,42px); margin:10px 0 12px;}
+.section-sub{color:var(--muted); font-size:16px; max-width:620px; line-height:1.6;}
+.section{padding:88px 0;}
+.section.tight{padding:56px 0;}
+.section.alt{background:var(--card);}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:999px;
+  font-weight:600; font-size:14.5px; border:1px solid transparent; transition:.2s ease;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--navy); color:#fff;}
+.btn-primary:hover{background:var(--royal); transform:translateY(-1px);}
+.btn-gold{background:var(--gold); color:var(--navy);}
+.btn-gold:hover{background:var(--gold-light); transform:translateY(-1px);}
+.btn-ghost{background:transparent; border-color:var(--line); color:var(--ink);}
+.btn-ghost:hover{border-color:var(--royal); color:var(--royal);}
+.btn-sm{padding:8px 16px; font-size:13px;}
+.btn-block{width:100%; justify-content:center;}
+.pill{padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600; font-family:var(--ff-mono);}
+.pill-ok{background:#e7f7ef; color:var(--ok);}
+.pill-warn{background:#fef3e2; color:var(--warn);}
+.pill-bad{background:#fdeceb; color:var(--bad);}
+[data-theme="dark"] .pill-ok{background:#0e3324;}
+[data-theme="dark"] .pill-warn{background:#3a2a0d;}
+[data-theme="dark"] .pill-bad{background:#3a1512;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+
+/* ============ RULED LEDGER BG (signature motif) ============ */
+.ledger-bg{
+  background-image: repeating-linear-gradient(to bottom, transparent, transparent 37px, rgba(201,162,75,.16) 38px);
+}
+.ledger-bg::after{content:'';}
+
+/* ============ TOPBAR / NAV ============ */
+.topbar{
+  position:sticky; top:0; z-index:500; background:var(--paper);
+  border-bottom:1px solid var(--line); backdrop-filter:blur(10px);
+}
+.topbar-inner{display:flex; align-items:center; justify-content:space-between; height:76px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:var(--ff-display); font-size:22px; font-weight:650;}
+.brand-mark{
+  width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--navy),var(--royal));
+  display:flex; align-items:center; justify-content:center; color:var(--gold-light); font-family:var(--ff-mono); font-weight:700; font-size:15px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.nav-links{display:flex; align-items:center; gap:2px;}
+.nav-links a{padding:10px 14px; font-size:14.5px; font-weight:500; color:var(--muted); border-radius:8px; transition:.15s;}
+.nav-links a:hover, .nav-links a.active{color:var(--royal); background:rgba(36,82,201,.08);}
+.nav-actions{display:flex; align-items:center; gap:10px;}
+.icon-btn{
+  width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--card);
+  display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px; transition:.15s;
+}
+.icon-btn:hover{color:var(--royal); border-color:var(--royal);}
+.mobile-toggle{display:none;}
+
+/* ============ HERO ============ */
+.hero{position:relative; padding:76px 0 90px; overflow:hidden;}
+.hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;}
+.hero h1{font-size:clamp(36px,4.6vw,58px); margin:16px 0 20px;}
+.hero h1 em{font-style:normal; color:var(--royal); position:relative;}
+.hero p.lead{font-size:17.5px; color:var(--muted); line-height:1.7; max-width:520px; margin-bottom:30px;}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:38px;}
+.hero-stats{display:flex; gap:34px; flex-wrap:wrap;}
+.hero-stat b{font-family:var(--ff-mono); font-size:26px; display:block; color:var(--navy);}
+[data-theme="dark"] .hero-stat b{color:#fff;}
+.hero-stat span{font-size:12.5px; color:var(--muted);}
+.hero-visual{position:relative; border-radius:22px; overflow:hidden; box-shadow:var(--shadow-lg); aspect-ratio:4/4.6;}
+.hero-visual img{width:100%; height:100%; object-fit:cover;}
+.hero-float-card{
+  position:absolute; background:var(--card); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow-lg);
+  display:flex; align-items:center; gap:12px; border:1px solid var(--line); animation:floaty 5s ease-in-out infinite;
+}
+.hero-float-card.c1{top:22px; left:-26px;}
+.hero-float-card.c2{bottom:26px; right:-22px; animation-delay:1.2s;}
+@keyframes floaty{0%,100%{transform:translateY(0);} 50%{transform:translateY(-9px);}}
+.ring{width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--ff-mono); font-weight:700; font-size:13px; color:var(--navy);}
+@media (max-width:940px){ .hero-grid{grid-template-columns:1fr;} .hero-visual{max-width:420px; margin:0 auto;} .nav-links{display:none;} .mobile-toggle{display:flex;} }
+
+/* trust strip */
+.trust-strip{border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:22px 0; background:var(--card);}
+.trust-strip .container{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; color:var(--muted); font-size:13px; font-family:var(--ff-mono); letter-spacing:.03em;}
+
+/* ============ GRIDS / CARDS ============ */
+.grid{display:grid; gap:22px;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:940px){.grid-3,.grid-4{grid-template-columns:repeat(2,1fr);} }
+@media(max-width:620px){.grid-3,.grid-4,.grid-2{grid-template-columns:1fr;} }
+
+.feature-card{padding:26px; transition:.2s;}
+.feature-card:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg);}
+.feature-icon{width:46px; height:46px; border-radius:12px; background:rgba(36,82,201,.1); color:var(--royal); display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:16px;}
+.feature-card h4{font-size:17px; margin-bottom:8px; font-weight:600; font-family:var(--ff-body);}
+.feature-card p{font-size:13.8px; color:var(--muted); line-height:1.6;}
+
+.program-card{overflow:hidden; display:flex; flex-direction:column;}
+.program-media{height:150px; background-size:cover; background-position:center; position:relative;}
+.program-media .tag{position:absolute; top:12px; left:12px; background:var(--navy); color:#fff; font-size:11px; padding:5px 10px; border-radius:999px; font-family:var(--ff-mono);}
+.program-body{padding:20px;}
+.program-body h4{font-size:17px; margin-bottom:6px;}
+.program-meta{display:flex; gap:14px; font-size:12.5px; color:var(--muted); margin:10px 0; font-family:var(--ff-mono);}
+
+.course-card{padding:0; overflow:hidden;}
+.course-top{padding:18px 20px 0;}
+.course-progress-track{height:6px; background:var(--line); border-radius:99px; margin:14px 0 6px; overflow:hidden;}
+.course-progress-fill{height:100%; background:linear-gradient(90deg,var(--royal),var(--gold)); border-radius:99px;}
+.course-foot{display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted);}
+
+.teacher-card{text-align:center; padding:24px 18px;}
+.teacher-photo{width:84px; height:84px; border-radius:50%; margin:0 auto 14px; object-fit:cover; border:3px solid var(--paper); box-shadow:0 0 0 2px var(--gold);}
+.teacher-card h4{font-size:15.5px; margin-bottom:2px;}
+.teacher-card .role{color:var(--royal); font-size:12.5px; font-weight:600; margin-bottom:8px;}
+.teacher-card .meta{font-size:12px; color:var(--muted); font-family:var(--ff-mono);}
+
+.event-card{display:flex; gap:16px; padding:18px; align-items:flex-start;}
+.event-date{min-width:58px; text-align:center; background:var(--navy); color:#fff; border-radius:10px; padding:8px 4px; font-family:var(--ff-mono);}
+.event-date b{display:block; font-size:19px;}
+.event-date span{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; opacity:.8;}
+
+.notice-row{display:flex; align-items:center; gap:14px; padding:15px 18px; border-bottom:1px solid var(--line);}
+.notice-row:last-child{border-bottom:none;}
+.notice-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+
+/* ============ TESTIMONIAL / STATS BAND ============ */
+.stats-band{background:var(--navy); color:#fff; padding:60px 0; position:relative; overflow:hidden;}
+.stats-band .grid-4{gap:0; text-align:center;}
+.stats-band .stat b{font-family:var(--ff-mono); font-size:38px; color:var(--gold-light); display:block;}
+.stats-band .stat span{font-size:13px; opacity:.75;}
+.stats-band .stat{border-right:1px solid rgba(255,255,255,.12); padding:0 10px;}
+.stats-band .stat:last-child{border-right:none;}
+@media(max-width:700px){.stats-band .stat{border-right:none; margin-bottom:20px;}}
+
+/* ============ FORMS ============ */
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.form-grid.full{grid-template-columns:1fr;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field label{font-size:12.5px; font-weight:600; color:var(--muted);}
+.field input, .field select, .field textarea{
+  padding:11px 13px; border-radius:10px; border:1px solid var(--line); background:var(--paper); color:var(--ink);
+  font-family:inherit; font-size:14px; outline:none; transition:.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--royal); box-shadow:0 0 0 3px rgba(36,82,201,.14);}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr;}}
+
+/* ============ FOOTER ============ */
+footer{background:var(--navy); color:#c8d0e8; padding:64px 0 24px;}
+footer h5{color:#fff; font-family:var(--ff-body); font-size:14px; margin-bottom:16px;}
+footer ul li{margin-bottom:9px; font-size:13.5px; opacity:.85;}
+footer ul li a:hover{color:var(--gold-light);}
+.foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr 1fr; gap:30px;}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12); margin-top:44px; padding-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12.5px; opacity:.65;}
+@media(max-width:820px){.foot-grid{grid-template-columns:1fr 1fr;}}
+
+/* ============ MODALS ============ */
+.overlay{position:fixed; inset:0; background:rgba(6,13,30,.55); backdrop-filter:blur(3px); z-index:900; display:none; align-items:center; justify-content:center; padding:20px;}
+.overlay.show{display:flex;}
+.modal{background:var(--card); border-radius:18px; width:100%; max-width:460px; box-shadow:var(--shadow-lg); max-height:90vh; overflow-y:auto;}
+.modal.wide{max-width:620px;}
+.modal-head{padding:22px 24px 0; display:flex; justify-content:space-between; align-items:flex-start;}
+.modal-body{padding:20px 24px 26px;}
+.close-x{width:30px; height:30px; border-radius:8px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted); background:none;}
+.role-tabs{display:flex; gap:8px; margin:16px 0 20px; background:var(--paper); padding:5px; border-radius:11px;}
+.role-tab{flex:1; text-align:center; padding:9px 4px; border-radius:8px; font-size:12.5px; font-weight:600; color:var(--muted); background:none; border:none;}
+.role-tab.active{background:var(--card); color:var(--navy); box-shadow:var(--shadow);}
+
+/* ============ TOASTS ============ */
+.toast-wrap{position:fixed; bottom:22px; right:22px; z-index:1200; display:flex; flex-direction:column; gap:10px;}
+.toast{background:var(--navy); color:#fff; padding:14px 18px; border-radius:11px; box-shadow:var(--shadow-lg); display:flex; align-items:center; gap:10px; font-size:13.5px; min-width:250px; animation:toastIn .25s ease;}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+.toast i{color:var(--gold-light);}
+
+/* ============ VIEW SWITCHING ============ */
+.view{display:none;}
+.view.active{display:block;}
+.public-only, .portal-only{display:contents;}
+body.in-portal .public-nav{display:none;}
+body.in-portal .portal-nav{display:flex;}
+.portal-nav{display:none;}
+
+/* ============ PORTAL SHELL ============ */
+.shell{display:grid; grid-template-columns:250px 1fr; min-height:calc(100vh - 76px);}
+.sidebar{background:var(--card); border-right:1px solid var(--line); padding:24px 16px; display:flex; flex-direction:column; gap:4px;}
+.side-link{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; color:var(--muted); font-size:14px; font-weight:500;}
+.side-link i{width:18px; text-align:center;}
+.side-link:hover{background:var(--paper); color:var(--ink);}
+.side-link.active{background:rgba(36,82,201,.1); color:var(--royal); font-weight:600;}
+.side-sep{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-family:var(--ff-mono); margin:16px 0 6px 12px; opacity:.7;}
+.main{padding:30px 34px; overflow-x:hidden;}
+.main-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
+.main-head h2{font-size:26px;}
+.main-head p{color:var(--muted); font-size:13.5px; margin-top:4px;}
+.kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:26px;}
+.kpi{padding:20px;}
+.kpi .top{display:flex; justify-content:space-between; align-items:flex-start;}
+.kpi b{font-family:var(--ff-mono); font-size:26px; display:block; margin-top:10px;}
+.kpi span.lbl{font-size:12.5px; color:var(--muted);}
+.kpi .delta{font-size:11.5px; font-weight:600; font-family:var(--ff-mono);}
+.two-col{display:grid; grid-template-columns:1.5fr 1fr; gap:20px; align-items:start;}
+.panel{padding:22px;}
+.panel-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.panel-head h3{font-size:16px; font-weight:600; font-family:var(--ff-body);}
+table{width:100%; border-collapse:collapse; font-size:13.5px;}
+th{text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding:9px 10px; border-bottom:1px solid var(--line); font-family:var(--ff-mono); font-weight:600;}
+td{padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.mini-avatar{width:30px; height:30px; border-radius:50%; object-fit:cover;}
+.row-flex{display:flex; align-items:center; gap:10px;}
+.progress-ring-wrap{display:flex; align-items:center; justify-content:center; position:relative;}
+@media(max-width:1050px){.shell{grid-template-columns:1fr;} .sidebar{display:none;} .kpi-row{grid-template-columns:repeat(2,1fr);} .two-col{grid-template-columns:1fr;}}
+
+/* AI chatbot */
+.ai-fab{position:fixed; bottom:24px; right:24px; z-index:800; width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,var(--royal),var(--navy)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:var(--shadow-lg); border:none; animation:pulse 3s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(36,82,201,.35);} 50%{box-shadow:0 0 0 10px rgba(36,82,201,0);}}
+.ai-panel{position:fixed; bottom:94px; right:24px; width:340px; max-width:88vw; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow-lg); z-index:800; display:none; flex-direction:column; overflow:hidden;}
+.ai-panel.show{display:flex;}
+.ai-head{background:var(--navy); color:#fff; padding:16px 18px; display:flex; align-items:center; gap:10px;}
+.ai-body{padding:14px; height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+.ai-msg{padding:10px 13px; border-radius:12px; font-size:13.5px; max-width:85%; line-height:1.5;}
+.ai-msg.bot{background:var(--paper); align-self:flex-start; border-bottom-left-radius:3px;}
+.ai-msg.user{background:var(--royal); color:#fff; align-self:flex-end; border-bottom-right-radius:3px;}
+.ai-input-row{display:flex; border-top:1px solid var(--line); padding:10px;}
+.ai-input-row input{flex:1; border:none; background:none; outline:none; font-size:13.5px; color:var(--ink); padding:6px;}
+.ai-suggest{display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 12px;}
+.ai-chip{font-size:11.5px; padding:6px 10px; border-radius:99px; background:var(--paper); border:1px solid var(--line); color:var(--muted);}
+
+.badge-dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px;}
+.search-overlay .modal{max-width:560px;}
+.help-text{font-size:12px; color:var(--muted); margin-top:4px;}
+.divider-or{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:12px; margin:16px 0;}
+.divider-or::before,.divider-or::after{content:''; flex:1; height:1px; background:var(--line);}
+.check-row{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted);}
+.subtle-link{color:var(--royal); font-weight:600;}
+.tab-strip{display:flex; gap:6px; border-bottom:1px solid var(--line); margin-bottom:20px; overflow-x:auto;}
+.tab-btn{padding:10px 16px; font-size:13.5px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap;}
+.tab-btn.active{color:var(--royal); border-color:var(--royal);}
+.receipt-line{display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px;}
+.avatar-lg{width:64px; height:64px; border-radius:16px; object-fit:cover;}
+.chip-filter{padding:7px 14px; border-radius:99px; border:1px solid var(--line); font-size:12.5px; font-weight:600; color:var(--muted); background:var(--card);}
+.chip-filter.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+</style>
+</head>
+<body>
+
+<!-- ================= TOAST CONTAINER ================= -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ================= TOPBAR ================= -->
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand" onclick="goHome()" style="cursor:pointer;">
+      <div class="brand-mark">ED</div> EDUCARE
+    </div>
+
+    <nav class="nav-links public-nav" id="publicNav">
+      <a href="#home" data-view="home" class="active">Home</a>
+      <a href="#about" data-view="about">About</a>
+      <a href="#programs" data-view="programs">Programs</a>
+      <a href="#courses" data-view="courses">Courses</a>
+      <a href="#teachers" data-view="teachers">Teachers</a>
+      <a href="#admissions" data-view="admissions">Admissions</a>
+      <a href="#events" data-view="events">Events</a>
+      <a href="#notices" data-view="notices">Notice Board</a>
+      <a href="#contact" data-view="contact">Contact</a>
+    </nav>
+
+    <nav class="nav-links portal-nav" id="portalNav" style="display:none;">
+      <a onclick="exitPortal()" style="font-weight:600;"><i class="fa-solid fa-arrow-left-long"></i>&nbsp; Exit Portal</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="openSearch()" title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme"><i class="fa-solid fa-circle-half-stroke" id="themeIcon"></i></button>
+      <button class="icon-btn public-only" onclick="notify('You have 3 new notifications')" title="Notifications" style="position:relative;">
+        <i class="fa-regular fa-bell"></i>
+      </button>
+      <button class="btn btn-ghost btn-sm public-only" onclick="openLogin()">Log in</button>
+      <button class="btn btn-primary btn-sm public-only" onclick="openLogin('register')">Get Started</button>
+      <div class="mobile-toggle icon-btn" onclick="toggleMobileNav()"><i class="fa-solid fa-bars"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ============================ HOME VIEW ========================= -->
+<!-- ================================================================= -->
+<div class="view active" id="view-home">
+
+  <section class="hero ledger-bg">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Academic Session 2026–27 · Admissions Open</span>
+        <h1>Where every roll number <em>becomes</em> a record of growth.</h1>
+        <p class="lead">EDUCARE unifies your school, college and online campus — admissions, attendance, exams, fees and the digital library — into one calm, connected system for students, teachers, parents and admins.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" onclick="openLogin('register')"><i class="fa-solid fa-user-plus"></i> Start Free Admission</button>
+          <button class="btn btn-ghost" onclick="showView('admissions')"><i class="fa-solid fa-play"></i> Explore Programs</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="statStudents">0</b><span>Enrolled Students</span></div>
+          <div class="hero-stat"><b id="statTeachers">0</b><span>Expert Faculty</span></div>
+          <div class="hero-stat"><b id="statPass">0%</b><span>Board Pass Rate</span></div>
+          <div class="hero-stat"><b id="statCampus">14</b><span>Campuses Nationwide</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=900&auto=format&fit=crop" alt="Students collaborating on campus">
+        <div class="hero-float-card c1">
+          <div class="ring" style="background:conic-gradient(var(--gold) 92%, #eee 0);">92%</div>
+          <div><b style="font-size:13px; display:block;">Attendance</b><span style="font-size:11.5px; color:var(--muted);">This month</span></div>
+        </div>
+        <div class="hero-float-card c2">
+          <i class="fa-solid fa-certificate" style="color:var(--gold); font-size:20px;"></i>
+          <div><b style="font-size:13px; display:block;">Result Published</b><span style="font-size:11.5px; color:var(--muted);">Grade 10 — Mid Term</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trust-strip">
+    <div class="container">
+      <span>TRUSTED BY EDUCATION GROUPS ACROSS PAKISTAN</span>
+      <span>LAHORE · KARACHI · ISLAMABAD · FAISALABAD · MULTAN · PESHAWAR</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Why EDUCARE</span>
+      <h2 class="section-title">One platform, every role covered</h2>
+      <p class="section-sub">From the front office to the classroom to the family dinner table — everyone gets the exact view they need.</p>
+      <div class="grid grid-4" style="margin-top:36px;" id="featureGrid"></div>
+    </div>
+  </section>
+
+  <section class="section alt ledger-bg">
+    <div class="container">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="eyebrow">Portals</span>
+          <h2 class="section-title">Sign in and step into your dashboard</h2>
+        </div>
+      </div>
+      <div class="grid grid-4" style="margin-top:34px;">
+        <div class="card feature-card" style="cursor:pointer;" onclick="quickEnter('student')">
+          <div class="feature-icon"><i class="fa-solid fa-user-graduate"></i></div>
+          <h4>Student Portal</h4>
+          <p>Timetable, homework, results, fee status and the digital library, all in one feed.</p>
+        </div>
+        <div class="card feature-card" style="cursor:pointer;" onclick="quickEnter('teacher')">
+          <div class="feature-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+          <h4>Teacher Portal</h4>
+          <p>Mark attendance, set assignments, enter marks and message parents in minutes.</p>
+        </div>
+        <div class="card feature-card" style="cursor:pointer;" onclick="quickEnter('parent')">
+          <div class="feature-icon"><i class="fa-solid fa-people-roof"></i></div>
+          <h4>Parent Portal</h4>
+          <p>Track your child's attendance, grades and fee dues, and message teachers directly.</p>
+        </div>
+        <div class="card feature-card" style="cursor:pointer;" onclick="quickEnter('admin')">
+          <div class="feature-icon"><i class="fa-solid fa-user-shield"></i></div>
+          <h4>Admin Dashboard</h4>
+          <p>Run admissions, classes, fees, exams and reporting for the whole institution.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-band">
+    <div class="container">
+      <div class="grid grid-4">
+        <div class="stat"><b>18,420</b><span>Active Students</span></div>
+        <div class="stat"><b>860</b><span>Qualified Teachers</span></div>
+        <div class="stat"><b>96.4%</b><span>Matric &amp; Inter Pass Rate</span></div>
+        <div class="stat"><b>PKR 2.1B</b><span>Fees Processed Digitally</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">AI for Education</span>
+      <h2 class="section-title">Learning support that never sleeps</h2>
+      <p class="section-sub">EDUCARE's built-in AI tools help students study smarter and give teachers their evenings back.</p>
+      <div class="grid grid-4" style="margin-top:34px;" id="aiFeatureGrid"></div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">Programs</span>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+        <h2 class="section-title" style="margin:0;">A pathway for every stage</h2>
+        <button class="btn btn-ghost btn-sm" onclick="showView('programs')">View all programs <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+      <div class="grid grid-4" style="margin-top:30px;" id="homeProgramGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="text-align:center; max-width:720px; margin:0 auto;">
+      <span class="eyebrow" style="justify-content:center;">Ready when you are</span>
+      <h2 class="section-title">Give your institution a system it deserves</h2>
+      <p class="section-sub" style="margin:0 auto 26px;">Apply for admission online, or request a walkthrough of the admin dashboard for your school or college.</p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="showView('admissions')">Apply for Admission</button>
+        <button class="btn btn-ghost" onclick="showView('contact')">Talk to Us</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================================================================= -->
+<!-- ============================ ABOUT VIEW ========================= -->
+<!-- ================================================================= -->
+<div class="view" id="view-about">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <span class="eyebrow">About EDUCARE</span>
+      <h2 class="section-title">Built by educators, run like a system of record</h2>
+      <div class="grid grid-2" style="margin-top:20px; align-items:center; gap:44px;">
+        <div>
+          <p class="section-sub" style="max-width:none; margin-bottom:16px;">EDUCARE began in 2016 as a single-campus attendance register in Lahore. Today it is the academic backbone for school networks, colleges and online learning programs across Pakistan — covering everything from a child's first admission form to their final degree transcript.</p>
+          <p class="section-sub" style="max-width:none;">Our mission is simple: give every student a fair, visible record of their progress, and give every teacher and parent the context to support it.</p>
+          <div class="grid grid-2" style="margin-top:28px;">
+            <div><h3 style="font-size:30px; color:var(--royal); font-family:var(--ff-mono);">2016</h3><span class="section-sub" style="font-size:13px;">Founded in Lahore</span></div>
+            <div><h3 style="font-size:30px; color:var(--royal); font-family:var(--ff-mono);">240+</h3><span class="section-sub" style="font-size:13px;">Partner institutions</span></div>
+            <div><h3 style="font-size:30px; color:var(--royal); font-family:var(--ff-mono);">18,420</h3><span class="section-sub" style="font-size:13px;">Students on the platform</span></div>
+            <div><h3 style="font-size:30px; color:var(--royal); font-family:var(--ff-mono);">4</h3><span class="section-sub" style="font-size:13px;">Portals: Student, Teacher, Parent, Admin</span></div>
+          </div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=900&auto=format&fit=crop" style="border-radius:20px; box-shadow:var(--shadow-lg);" alt="Teacher with students in classroom">
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">What we stand for</span>
+      <h2 class="section-title">Mission, vision &amp; values</h2>
+      <div class="grid grid-3" style="margin-top:30px;">
+        <div class="card feature-card"><div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div><h4>Our Mission</h4><p>Make every child's academic journey transparent, trackable and fair — from Roll No. 1 to the final transcript.</p></div>
+        <div class="card feature-card"><div class="feature-icon"><i class="fa-solid fa-eye"></i></div><h4>Our Vision</h4><p>A connected classroom for every institution in Pakistan, regardless of size, budget or city.</p></div>
+        <div class="card feature-card"><div class="feature-icon"><i class="fa-solid fa-heart"></i></div><h4>Our Values</h4><p>Integrity in records, empathy in design, and access for every learner — online or on campus.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Leadership</span>
+      <h2 class="section-title">Meet the people behind EDUCARE</h2>
+      <div class="grid grid-4" style="margin-top:30px;" id="leadershipGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== PROGRAMS VIEW ======================= -->
+<!-- ================================================================= -->
+<div class="view" id="view-programs">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <span class="eyebrow">Programs</span>
+      <h2 class="section-title">Academic pathways from Montessori to college</h2>
+      <p class="section-sub">Choose a stage to see structure, subjects and typical class size.</p>
+      <div class="grid grid-4" style="margin-top:34px;" id="programGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== COURSES VIEW ========================= -->
+<!-- ================================================================= -->
+<div class="view" id="view-courses">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <span class="eyebrow">Course Catalogue</span>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+        <h2 class="section-title" style="margin:0;">Online &amp; on-campus courses</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="courseFilters"></div>
+      </div>
+      <div class="grid grid-3" style="margin-top:30px;" id="courseGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== TEACHERS VIEW ======================== -->
+<!-- ================================================================= -->
+<div class="view" id="view-teachers">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <span class="eyebrow">Our Faculty</span>
+      <h2 class="section-title">Teachers who show up in the data, too</h2>
+      <p class="section-sub">Every faculty profile links straight to their classes, attendance record and student results.</p>
+      <div class="grid grid-4" style="margin-top:32px;" id="teacherGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== ADMISSIONS VIEW ====================== -->
+<!-- ================================================================= -->
+<div class="view" id="view-admissions">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <div class="grid grid-2" style="gap:50px; align-items:start;">
+        <div>
+          <span class="eyebrow">Admissions 2026–27</span>
+          <h2 class="section-title">Apply online in under 10 minutes</h2>
+          <p class="section-sub" style="max-width:none; margin-bottom:26px;">Fill in the student's details below. You'll receive an application number instantly and can track your admission status from the Student Portal.</p>
+
+          <div class="grid grid-3" style="margin-bottom:10px;">
+            <div class="card" style="padding:16px; text-align:center;"><i class="fa-solid fa-file-lines" style="color:var(--royal); font-size:18px;"></i><div style="font-family:var(--ff-mono); font-weight:600; margin-top:8px;">Step 1</div><div class="section-sub" style="font-size:12.5px;">Submit form</div></div>
+            <div class="card" style="padding:16px; text-align:center;"><i class="fa-solid fa-magnifying-glass-chart" style="color:var(--royal); font-size:18px;"></i><div style="font-family:var(--ff-mono); font-weight:600; margin-top:8px;">Step 2</div><div class="section-sub" style="font-size:12.5px;">Merit review</div></div>
+            <div class="card" style="padding:16px; text-align:center;"><i class="fa-solid fa-circle-check" style="color:var(--royal); font-size:18px;"></i><div style="font-family:var(--ff-mono); font-weight:600; margin-top:8px;">Step 3</div><div class="section-sub" style="font-size:12.5px;">Offer &amp; enroll</div></div>
+          </div>
+        </div>
+
+        <form class="card" style="padding:26px;" onsubmit="submitAdmission(event)">
+          <h3 style="font-size:18px; margin-bottom:16px; font-family:var(--ff-body);">Online Application Form</h3>
+          <div class="form-grid">
+            <div class="field"><label>Student Full Name</label><input required placeholder="e.g. Ayesha Khan"></div>
+            <div class="field"><label>Father Name</label><input required placeholder="e.g. Imran Khan"></div>
+            <div class="field"><label>Date of Birth</label><input required type="date"></div>
+            <div class="field"><label>Gender</label><select><option>Female</option><option>Male</option><option>Other</option></select></div>
+            <div class="field"><label>Applying for Class</label><select><option>Play Group</option><option>Grade 5</option><option>Grade 9 (Matric)</option><option>Intermediate — Pre-Medical</option><option>Intermediate — Pre-Engineering</option><option>BS Computer Science</option></select></div>
+            <div class="field"><label>Academic Session</label><input value="2026–2027" readonly></div>
+            <div class="field"><label>CNIC / B-Form No.</label><input placeholder="XXXXX-XXXXXXX-X"></div>
+            <div class="field"><label>Phone / WhatsApp</label><input placeholder="03XX-XXXXXXX"></div>
+            <div class="field" style="grid-column:1/-1;"><label>Home Address</label><input placeholder="House #, Street, City"></div>
+            <div class="field"><label>City</label><input placeholder="e.g. Lahore"></div>
+            <div class="field"><label>Province</label><select><option>Punjab</option><option>Sindh</option><option>KPK</option><option>Balochistan</option><option>Islamabad Capital Territory</option></select></div>
+          </div>
+          <button class="btn btn-primary btn-block" style="margin-top:20px;" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+          <p class="help-text" style="text-align:center;">By applying you agree to our <a class="subtle-link" onclick="notify('Terms & Conditions opened')">Terms</a> and <a class="subtle-link" onclick="notify('Privacy Policy opened')">Privacy Policy</a>.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">Track Application</span>
+      <h2 class="section-title">Check your admission status</h2>
+      <div class="card" style="padding:24px; margin-top:20px; display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;">
+        <div class="field" style="flex:1; min-width:220px;"><label>Application Number</label><input id="trackAppNo" placeholder="EDU-2026-000482"></div>
+        <button class="btn btn-primary" onclick="trackApplication()">Track Status</button>
+      </div>
+      <div id="trackResult"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== EVENTS VIEW =========================== -->
+<!-- ================================================================= -->
+<div class="view" id="view-events">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <span class="eyebrow">Events Calendar</span>
+      <h2 class="section-title">Sports days, seminars &amp; annual functions</h2>
+      <div class="grid grid-2" style="margin-top:30px; gap:16px;" id="eventGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== NOTICES VIEW ========================= -->
+<!-- ================================================================= -->
+<div class="view" id="view-notices">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <span class="eyebrow">Notice Board</span>
+      <h2 class="section-title">Announcements &amp; circulars</h2>
+      <div class="card" style="margin-top:26px;" id="noticeList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- =========================== CONTACT VIEW ========================= -->
+<!-- ================================================================= -->
+<div class="view" id="view-contact">
+  <section class="section" style="padding-top:56px;">
+    <div class="container">
+      <div class="grid grid-2" style="gap:50px;">
+        <div>
+          <span class="eyebrow">Contact Us</span>
+          <h2 class="section-title">Let's talk about your campus</h2>
+          <p class="section-sub" style="max-width:none; margin-bottom:26px;">Reach our admissions office or request an admin dashboard walkthrough.</p>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="row-flex"><div class="feature-icon" style="margin:0;"><i class="fa-solid fa-location-dot"></i></div><div>123-B Gulberg III, Lahore, Punjab, Pakistan</div></div>
+            <div class="row-flex"><div class="feature-icon" style="margin:0;"><i class="fa-solid fa-phone"></i></div><div>+92 42 3587 1122 &nbsp;·&nbsp; 0300-1234567</div></div>
+            <div class="row-flex"><div class="feature-icon" style="margin:0;"><i class="fa-solid fa-envelope"></i></div><div>admissions@educare.edu.pk</div></div>
+            <div class="row-flex"><div class="feature-icon" style="margin:0;"><i class="fa-solid fa-clock"></i></div><div>Mon–Sat, 8:00 AM – 4:00 PM PKT</div></div>
+          </div>
+        </div>
+        <form class="card" style="padding:26px;" onsubmit="event.preventDefault(); notify('Message sent — we will reply within 24 hours'); this.reset();">
+          <div class="form-grid full">
+            <div class="field"><label>Full Name</label><input required></div>
+            <div class="field"><label>Email</label><input required type="email"></div>
+            <div class="field"><label>Subject</label><input></div>
+            <div class="field"><label>Message</label><textarea rows="5" required></textarea></div>
+          </div>
+          <button class="btn btn-primary btn-block" style="margin-top:16px;" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================= -->
+<!-- ======================== STUDENT PORTAL ========================== -->
+<!-- ================================================================= -->
+<div class="view" id="view-student">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-sep">Student Panel</div>
+      <a class="side-link active" data-stab="overview"><i class="fa-solid fa-gauge"></i> Overview</a>
+      <a class="side-link" data-stab="profile"><i class="fa-solid fa-id-card"></i> My Profile</a>
+      <a class="side-link" data-stab="attendance"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      <a class="side-link" data-stab="timetable"><i class="fa-solid fa-table-cells"></i> Timetable</a>
+      <a class="side-link" data-stab="assignments"><i class="fa-solid fa-pen-ruler"></i> Assignments</a>
+      <a class="side-link" data-stab="exams"><i class="fa-solid fa-file-signature"></i> Exams &amp; Results</a>
+      <a class="side-link" data-stab="fees"><i class="fa-solid fa-money-check-dollar"></i> Fee &amp; Receipts</a>
+      <a class="side-link" data-stab="library"><i class="fa-solid fa-book"></i> Digital Library</a>
+      <div class="side-sep">AI Tools</div>
+      <a class="side-link" onclick="openAI()"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Study Assistant</a>
+      <a class="side-link" data-stab="career"><i class="fa-solid fa-compass"></i> Career Guidance</a>
+    </aside>
+    <main class="main">
+      <div class="main-head">
+        <div><h2>Welcome back, Ayesha 👋</h2><p>Grade 10-A · Roll No. 2026-1042 · EDUCARE Model Campus, Lahore</p></div>
+        <button class="btn btn-ghost btn-sm" onclick="notify('Profile updated')"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+      </div>
+
+      <div id="s-overview">
+        <div class="kpi-row">
+          <div class="card kpi"><div class="top"><span class="lbl">Attendance</span><i class="fa-solid fa-calendar-check" style="color:var(--ok)"></i></div><b>94.2%</b><span class="delta" style="color:var(--ok)">▲ 1.4% this month</span></div>
+          <div class="card kpi"><div class="top"><span class="lbl">Current GPA</span><i class="fa-solid fa-star" style="color:var(--gold)"></i></div><b>3.78</b><span class="delta" style="color:var(--ok)">▲ 0.12 vs last term</span></div>
+          <div class="card kpi"><div class="top"><span class="lbl">Pending Assignments</span><i class="fa-solid fa-pen-ruler" style="color:var(--warn)"></i></div><b>3</b><span class="delta" style="color:var(--warn)">2 due this week</span></div>
+          <div class="card kpi"><div class="top"><span class="lbl">Fee Due</span><i class="fa-solid fa-money-check-dollar" style="color:var(--bad)"></i></div><b>PKR 8,500</b><span class="delta" style="color:var(--bad)">Due 25 Aug</span></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card panel">
+            <div class="panel-head"><h3>Attendance — Last 6 Months</h3><span class="pill pill-ok">Present 94%</span></div>
+            <svg viewBox="0 0 460 170" style="width:100%; height:170px;" id="attChart"></svg>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><h3>Today's Timetable</h3></div>
+            <div id="miniTimetable"></div>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top:20px;">
+          <div class="card panel">
+            <div class="panel-head"><h3>Recent Assignments</h3><a class="subtle-link" style="font-size:12.5px;" data-stab="assignments">View all</a></div>
+            <table id="assignTable"></table>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><h3>Notice Board</h3></div>
+            <div id="studentNotices"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s-profile" style="display:none;">
+        <div class="card panel">
+          <div style="display:flex; gap:20px; align-items:center; margin-bottom:20px; flex-wrap:wrap;">
+            <img class="avatar-lg" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop" alt="Student photo">
+            <div>
+              <h3 style="font-family:var(--ff-body); font-size:19px;">Ayesha Imran Khan</h3>
+              <span class="pill pill-ok">Active Student</span>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Student ID</label><input readonly value="EDU-STU-10420"></div>
+            <div class="field"><label>Roll Number</label><input readonly value="2026-1042"></div>
+            <div class="field"><label>Father Name</label><input readonly value="Imran Khan"></div>
+            <div class="field"><label>Mother Name</label><input readonly value="Sana Imran"></div>
+            <div class="field"><label>Date of Birth</label><input readonly value="14 Mar 2011"></div>
+            <div class="field"><label>Gender</label><input readonly value="Female"></div>
+            <div class="field"><label>CNIC / B-Form</label><input readonly value="35202-1234567-2"></div>
+            <div class="field"><label>Class / Section</label><input readonly value="Grade 10 / A"></div>
+            <div class="field"><label>Academic Session</label><input readonly value="2026–2027"></div>
+            <div class="field"><label>Previous School</label><input readonly value="Beaconhouse Model Town"></div>
+            <div class="field"><label>Previous Class / %</label><input readonly value="Grade 9 — 88.4%"></div>
+            <div class="field"><label>Admission Date</label><input readonly value="03 Aug 2023"></div>
+            <div class="field"><label>Email</label><input readonly value="ayesha.khan@educare.edu.pk"></div>
+            <div class="field"><label>Phone / WhatsApp</label><input readonly value="0300-1122334"></div>
+            <div class="field"><label>City / Province</label><input readonly value="Lahore, Punjab"></div>
+            <div class="field"><label>Emergency Contact</label><input readonly value="0333-9988776 (Father)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s-attendance" style="display:none;">
+        <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);">
+          <div class="card kpi" style="padding:16px;"><span class="lbl">Present</span><b style="color:var(--ok); font-size:22px;">172</b></div>
+          <div class="card kpi" style="padding:16px;"><span class="lbl">Absent</span><b style="color:var(--bad); font-size:22px;">6</b></div>
+          <div class="card kpi" style="padding:16px;"><span class="lbl">Late</span><b style="color:var(--warn); font-size:22px;">4</b></div>
+          <div class="card kpi" style="padding:16px;"><span class="lbl">Leave</span><b style="font-size:22px;">3</b></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><h3>Daily Attendance — August 2026</h3></div>
+          <div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px;"></div>
+        </div>
+      </div>
+
+      <div id="s-timetable" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Weekly Timetable — Grade 10-A</h3></div><div id="fullTimetable" style="overflow-x:auto;"></div></div>
+      </div>
+
+      <div id="s-assignments" style="display:none;">
+        <div class="tab-strip"><div class="tab-btn active">Pending (3)</div><div class="tab-btn">Submitted (18)</div><div class="tab-btn">Graded (16)</div></div>
+        <div class="card panel"><table id="assignTableFull"></table></div>
+      </div>
+
+      <div id="s-exams" style="display:none;">
+        <div class="two-col">
+          <div class="card panel">
+            <div class="panel-head"><h3>Mid Term Result — Grade 10</h3><span class="pill pill-ok">GPA 3.78</span></div>
+            <table id="resultTable"></table>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><h3>Grade Distribution</h3></div>
+            <svg viewBox="0 0 220 220" style="width:100%; max-width:220px; margin:0 auto; display:block;" id="donutChart"></svg>
+          </div>
+        </div>
+        <div class="card panel" style="margin-top:20px;">
+          <div class="panel-head"><h3>Upcoming Exam Schedule</h3></div>
+          <table id="examScheduleTable"></table>
+        </div>
+      </div>
+
+      <div id="s-fees" style="display:none;">
+        <div class="two-col">
+          <div class="card panel">
+            <div class="panel-head"><h3>Fee Ledger — Academic Session 2026–27</h3></div>
+            <table id="feeTable"></table>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><h3>Fee Receipt</h3></div>
+            <div class="receipt-line"><span>Admission Fee</span><b>PKR 25,000</b></div>
+            <div class="receipt-line"><span>Monthly Tuition (Aug)</span><b>PKR 7,500</b></div>
+            <div class="receipt-line"><span>Transport Fee</span><b>PKR 3,000</b></div>
+            <div class="receipt-line"><span>Exam Fee</span><b>PKR 1,500</b></div>
+            <div class="receipt-line"><span>Library Fee</span><b>PKR 500</b></div>
+            <div class="receipt-line" style="border-bottom:none; font-weight:700; padding-top:14px;"><span>Total Paid</span><span>PKR 37,500</span></div>
+            <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="notify('Receipt downloaded as PDF')"><i class="fa-solid fa-download"></i> Download Receipt</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="s-library" style="display:none;">
+        <div class="field" style="max-width:360px; margin-bottom:18px;"><input placeholder="Search books, authors, ISBN..." oninput="filterLibrary(this.value)"></div>
+        <div class="grid grid-4" id="libraryGrid"></div>
+      </div>
+
+      <div id="s-career" style="display:none;">
+        <div class="grid grid-3">
+          <div class="card feature-card"><div class="feature-icon"><i class="fa-solid fa-compass"></i></div><h4>AI Career Guidance</h4><p>Based on your Math &amp; Physics scores, Software Engineering and Actuarial Science are strong-fit paths.</p></div>
+          <div class="card feature-card"><div class="feature-icon"><i class="fa-solid fa-briefcase"></i></div><h4>Internships</h4><p>3 open internships matched to Grade 11–12 students in Computer Science this month.</p></div>
+          <div class="card feature-card"><div class="feature-icon"><i class="fa-solid fa-award"></i></div><h4>Scholarships</h4><p>You're eligible for the EDUCARE Merit Scholarship (top 10% of Grade 10).</p></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ======================== TEACHER PORTAL =========================== -->
+<!-- ================================================================= -->
+<div class="view" id="view-teacher">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-sep">Teacher Panel</div>
+      <a class="side-link active" data-ttab="overview"><i class="fa-solid fa-gauge"></i> Overview</a>
+      <a class="side-link" data-ttab="classes"><i class="fa-solid fa-chalkboard"></i> My Classes</a>
+      <a class="side-link" data-ttab="attendance"><i class="fa-solid fa-calendar-check"></i> Mark Attendance</a>
+      <a class="side-link" data-ttab="assignments"><i class="fa-solid fa-pen-ruler"></i> Assignments</a>
+      <a class="side-link" data-ttab="gradebook"><i class="fa-solid fa-table-list"></i> Gradebook</a>
+      <a class="side-link" data-ttab="announce"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+      <div class="side-sep">Profile</div>
+      <a class="side-link" data-ttab="profile"><i class="fa-solid fa-id-badge"></i> My Profile</a>
+    </aside>
+    <main class="main">
+      <div class="main-head">
+        <div><h2>Assalam-o-Alaikum, Sir Bilal 👋</h2><p>Physics Department · 4 Classes · 138 Students</p></div>
+        <button class="btn btn-primary btn-sm" onclick="notify('Announcement posted to all classes')"><i class="fa-solid fa-bullhorn"></i> New Announcement</button>
+      </div>
+
+      <div id="t-overview">
+        <div class="kpi-row">
+          <div class="card kpi"><span class="lbl">Classes Today</span><b>4</b><span class="delta">Next: Grade 10-A, 11:20 AM</span></div>
+          <div class="card kpi"><span class="lbl">Avg. Attendance</span><b style="color:var(--ok);">93.6%</b><span class="delta" style="color:var(--ok);">▲ across sections</span></div>
+          <div class="card kpi"><span class="lbl">Assignments to Grade</span><b>27</b><span class="delta" style="color:var(--warn);">Due for review</span></div>
+          <div class="card kpi"><span class="lbl">Messages</span><b>5</b><span class="delta">From parents</span></div>
+        </div>
+        <div class="two-col">
+          <div class="card panel">
+            <div class="panel-head"><h3>Class Performance — Term Average</h3></div>
+            <svg viewBox="0 0 460 190" style="width:100%; height:190px;" id="teacherBarChart"></svg>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><h3>Today's Schedule</h3></div>
+            <div id="teacherSchedule"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="t-classes" style="display:none;">
+        <div class="grid grid-3" id="teacherClassGrid"></div>
+      </div>
+
+      <div id="t-attendance" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Mark Attendance — Grade 10-A, Physics</h3><span class="pill pill-warn">18 Aug 2026</span></div>
+          <table id="markAttendanceTable"></table>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="notify('Attendance saved for Grade 10-A')"><i class="fa-solid fa-floppy-disk"></i> Save Attendance</button>
+        </div>
+      </div>
+
+      <div id="t-assignments" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Assignments &amp; Homework</h3><button class="btn btn-primary btn-sm" onclick="notify('New assignment created')">+ New Assignment</button></div>
+          <table id="teacherAssignTable"></table>
+        </div>
+      </div>
+
+      <div id="t-gradebook" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Gradebook — Grade 10-A Physics, Mid Term</h3></div><table id="gradebookTable"></table></div>
+      </div>
+
+      <div id="t-announce" style="display:none;">
+        <div class="card panel" style="margin-bottom:16px;">
+          <div class="form-grid full">
+            <div class="field"><label>Announcement</label><textarea rows="3" placeholder="Write an announcement for your class..."></textarea></div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="notify('Announcement sent')">Post to Class</button>
+        </div>
+        <div class="card panel" id="teacherAnnounceList"></div>
+      </div>
+
+      <div id="t-profile" style="display:none;">
+        <div class="card panel">
+          <div style="display:flex; gap:20px; align-items:center; margin-bottom:20px;">
+            <img class="avatar-lg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=200&auto=format&fit=crop">
+            <div><h3 style="font-family:var(--ff-body); font-size:19px;">Bilal Ahmed</h3><span class="pill pill-ok">Senior Faculty</span></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Employee ID</label><input readonly value="EDU-TCH-0221"></div>
+            <div class="field"><label>Department</label><input readonly value="Science — Physics"></div>
+            <div class="field"><label>Qualification</label><input readonly value="M.Phil Physics, B.Ed"></div>
+            <div class="field"><label>Experience</label><input readonly value="11 years"></div>
+            <div class="field"><label>Email</label><input readonly value="bilal.ahmed@educare.edu.pk"></div>
+            <div class="field"><label>Phone</label><input readonly value="0301-2233445"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ======================== PARENT PORTAL ============================ -->
+<!-- ================================================================= -->
+<div class="view" id="view-parent">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-sep">Parent Panel</div>
+      <a class="side-link active" data-ptab="overview"><i class="fa-solid fa-gauge"></i> Overview</a>
+      <a class="side-link" data-ptab="attendance"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      <a class="side-link" data-ptab="results"><i class="fa-solid fa-file-signature"></i> Grades &amp; Results</a>
+      <a class="side-link" data-ptab="fees"><i class="fa-solid fa-money-check-dollar"></i> Fees</a>
+      <a class="side-link" data-ptab="messages"><i class="fa-solid fa-comments"></i> Message Teachers</a>
+    </aside>
+    <main class="main">
+      <div class="main-head">
+        <div><h2>Welcome, Mr. Imran Khan 👋</h2><p>Viewing: <b>Ayesha Khan</b> — Grade 10-A</p></div>
+        <select class="field" style="width:auto; padding:10px 14px; border-radius:10px; border:1px solid var(--line);" onchange="notify('Switched child profile')">
+          <option>Ayesha Khan — Grade 10-A</option>
+          <option>Zain Khan — Grade 6-C</option>
+        </select>
+      </div>
+
+      <div id="p-overview">
+        <div class="kpi-row">
+          <div class="card kpi"><span class="lbl">Attendance</span><b>94.2%</b><span class="delta" style="color:var(--ok);">Healthy</span></div>
+          <div class="card kpi"><span class="lbl">Current GPA</span><b>3.78</b><span class="delta" style="color:var(--ok);">Top 15% of class</span></div>
+          <div class="card kpi"><span class="lbl">Fee Due</span><b>PKR 8,500</b><span class="delta" style="color:var(--bad);">Due 25 Aug</span></div>
+          <div class="card kpi"><span class="lbl">Unread Messages</span><b>2</b><span class="delta">From class teacher</span></div>
+        </div>
+        <div class="two-col">
+          <div class="card panel"><div class="panel-head"><h3>Recent Activity</h3></div><div id="parentActivity"></div></div>
+          <div class="card panel"><div class="panel-head"><h3>Notice Board</h3></div><div id="parentNotices"></div></div>
+        </div>
+      </div>
+
+      <div id="p-attendance" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Ayesha's Attendance — August 2026</h3></div><div id="parentCalendar" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px;"></div></div>
+      </div>
+
+      <div id="p-results" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Mid Term Result</h3></div><table id="parentResultTable"></table></div>
+      </div>
+
+      <div id="p-fees" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Fee History</h3></div>
+          <table id="parentFeeTable"></table>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="notify('Redirecting to payment gateway...')"><i class="fa-solid fa-credit-card"></i> Pay PKR 8,500 Now</button>
+        </div>
+      </div>
+
+      <div id="p-messages" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Message — Sir Bilal (Physics)</h3></div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+            <div class="ai-msg bot">Ayesha did very well in the mechanics quiz — 18/20. Please encourage her to revise chapter 6 for the mid-term.</div>
+            <div class="ai-msg user" style="align-self:flex-end;">Thank you, Sir. We'll make sure she revises this weekend.</div>
+          </div>
+          <div style="display:flex; gap:8px;"><input class="field" style="flex:1; padding:11px 13px; border-radius:10px; border:1px solid var(--line);" placeholder="Type a message..." id="parentMsgInput"><button class="btn btn-primary" onclick="sendParentMsg()">Send</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ======================== ADMIN DASHBOARD =========================== -->
+<!-- ================================================================= -->
+<div class="view" id="view-admin">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-sep">Administration</div>
+      <a class="side-link active" data-atab="overview"><i class="fa-solid fa-gauge"></i> Overview</a>
+      <a class="side-link" data-atab="students"><i class="fa-solid fa-user-graduate"></i> Students</a>
+      <a class="side-link" data-atab="teachers"><i class="fa-solid fa-chalkboard-user"></i> Teachers</a>
+      <a class="side-link" data-atab="admissions"><i class="fa-solid fa-file-signature"></i> Admissions</a>
+      <a class="side-link" data-atab="classes"><i class="fa-solid fa-layer-group"></i> Classes &amp; Subjects</a>
+      <a class="side-link" data-atab="fees"><i class="fa-solid fa-sack-dollar"></i> Fee Management</a>
+      <a class="side-link" data-atab="exams"><i class="fa-solid fa-file-lines"></i> Exams &amp; Results</a>
+      <a class="side-link" data-atab="library"><i class="fa-solid fa-book"></i> Library</a>
+      <div class="side-sep">Engagement</div>
+      <a class="side-link" data-atab="events"><i class="fa-solid fa-calendar-days"></i> Events</a>
+      <a class="side-link" data-atab="notices"><i class="fa-solid fa-bullhorn"></i> Notices</a>
+      <a class="side-link" data-atab="reports"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+    </aside>
+    <main class="main">
+      <div class="main-head">
+        <div><h2>Institution Overview</h2><p>EDUCARE Model Campus Network · 14 Campuses</p></div>
+        <button class="btn btn-primary btn-sm" onclick="notify('Report exported as PDF')"><i class="fa-solid fa-file-export"></i> Export Report</button>
+      </div>
+
+      <div id="a-overview">
+        <div class="kpi-row">
+          <div class="card kpi"><span class="lbl">Total Students</span><b>18,420</b><span class="delta" style="color:var(--ok);">▲ 6.2% YoY</span></div>
+          <div class="card kpi"><span class="lbl">Total Teachers</span><b>860</b><span class="delta" style="color:var(--ok);">▲ 3.1% YoY</span></div>
+          <div class="card kpi"><span class="lbl">Fee Collected (Aug)</span><b>PKR 142M</b><span class="delta" style="color:var(--warn);">88% of target</span></div>
+          <div class="card kpi"><span class="lbl">Pending Admissions</span><b>312</b><span class="delta">Awaiting merit review</span></div>
+        </div>
+        <div class="two-col">
+          <div class="card panel">
+            <div class="panel-head"><h3>Enrollment Growth — 12 Months</h3></div>
+            <svg viewBox="0 0 460 190" style="width:100%; height:190px;" id="adminLineChart"></svg>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><h3>Fee Collection Status</h3></div>
+            <svg viewBox="0 0 220 220" style="width:100%; max-width:220px; margin:0 auto; display:block;" id="adminDonut"></svg>
+          </div>
+        </div>
+        <div class="card panel" style="margin-top:20px;">
+          <div class="panel-head"><h3>Recent System Activity</h3></div>
+          <table id="activityTable"></table>
+        </div>
+      </div>
+
+      <div id="a-students" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head">
+            <h3>Student Directory</h3>
+            <div style="display:flex; gap:8px;"><input placeholder="Search students..." style="padding:9px 12px; border-radius:9px; border:1px solid var(--line);" oninput="filterAdminTable('studentDirTable', this.value)"><button class="btn btn-primary btn-sm" onclick="notify('New student record created')">+ Add Student</button></div>
+          </div>
+          <table id="studentDirTable"></table>
+        </div>
+      </div>
+
+      <div id="a-teachers" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Teacher Directory</h3><button class="btn btn-primary btn-sm" onclick="notify('New teacher record created')">+ Add Teacher</button></div>
+          <table id="teacherDirTable"></table>
+        </div>
+      </div>
+
+      <div id="a-admissions" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Admission Applications</h3></div>
+          <table id="admissionDirTable"></table>
+        </div>
+      </div>
+
+      <div id="a-classes" style="display:none;">
+        <div class="grid grid-3" id="classGrid"></div>
+      </div>
+
+      <div id="a-fees" style="display:none;">
+        <div class="card panel">
+          <div class="panel-head"><h3>Fee Management</h3></div>
+          <table id="feeDirTable"></table>
+        </div>
+      </div>
+
+      <div id="a-exams" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Exam Schedule Management</h3><button class="btn btn-primary btn-sm" onclick="notify('Exam schedule published')">+ Schedule Exam</button></div><table id="examDirTable"></table></div>
+      </div>
+
+      <div id="a-library" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Library Catalogue</h3><button class="btn btn-primary btn-sm" onclick="notify('New book added to catalogue')">+ Add Book</button></div><table id="libraryDirTable"></table></div>
+      </div>
+
+      <div id="a-events" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Manage Events</h3><button class="btn btn-primary btn-sm" onclick="notify('Event created')">+ New Event</button></div><table id="eventDirTable"></table></div>
+      </div>
+
+      <div id="a-notices" style="display:none;">
+        <div class="card panel"><div class="panel-head"><h3>Manage Notices</h3><button class="btn btn-primary btn-sm" onclick="notify('Notice published to all portals')">+ New Notice</button></div><table id="noticeDirTable"></table></div>
+      </div>
+
+      <div id="a-reports" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card panel"><div class="panel-head"><h3>Academic Performance by Class</h3></div><svg viewBox="0 0 420 220" style="width:100%; height:220px;" id="reportBar"></svg></div>
+          <div class="card panel"><div class="panel-head"><h3>Attendance Trend</h3></div><svg viewBox="0 0 420 220" style="width:100%; height:220px;" id="reportLine"></svg></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ============================= FOOTER ============================= -->
+<!-- ================================================================= -->
+<footer class="public-only" id="siteFooter">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" style="color:#fff; margin-bottom:14px;"><div class="brand-mark">ED</div>EDUCARE</div>
+        <p style="font-size:13.5px; opacity:.75; line-height:1.7; max-width:280px;">A complete education management system for schools, colleges and online learning platforms across Pakistan.</p>
+        <div style="display:flex; gap:10px; margin-top:18px;">
+          <a class="icon-btn" style="background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); color:#fff;"><i class="fa-brands fa-facebook-f"></i></a>
+          <a class="icon-btn" style="background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); color:#fff;"><i class="fa-brands fa-instagram"></i></a>
+          <a class="icon-btn" style="background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); color:#fff;"><i class="fa-brands fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      <div><h5>Institution</h5><ul>
+        <li><a onclick="showView('about')">About Us</a></li>
+        <li><a onclick="showView('programs')">Programs</a></li>
+        <li><a onclick="showView('teachers')">Teachers</a></li>
+        <li><a onclick="showView('events')">Events</a></li>
+      </ul></div>
+      <div><h5>Admissions</h5><ul>
+        <li><a onclick="showView('admissions')">Apply Now</a></li>
+        <li><a onclick="showView('admissions')">Track Application</a></li>
+        <li><a onclick="notify('Fee structure opened')">Fee Structure</a></li>
+        <li><a onclick="notify('Scholarship info opened')">Scholarships</a></li>
+      </ul></div>
+      <div><h5>Portals</h5><ul>
+        <li><a onclick="quickEnter('student')">Student Portal</a></li>
+        <li><a onclick="quickEnter('teacher')">Teacher Portal</a></li>
+        <li><a onclick="quickEnter('parent')">Parent Portal</a></li>
+        <li><a onclick="quickEnter('admin')">Admin Dashboard</a></li>
+      </ul></div>
+      <div><h5>Legal</h5><ul>
+        <li><a onclick="notify('Privacy Policy opened')">Privacy Policy</a></li>
+        <li><a onclick="notify('Terms & Conditions opened')">Terms &amp; Conditions</a></li>
+        <li><a onclick="notify('Cookie settings opened')">Cookie Settings</a></li>
+        <li><a onclick="showView('contact')">Contact</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 EDUCARE Education Systems. All rights reserved.</span>
+      <span>Made for schools, colleges &amp; online campuses across Pakistan 🇵🇰</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= COOKIE CONSENT ================= -->
+<div class="card" id="cookieBar" style="position:fixed; bottom:16px; left:16px; right:16px; max-width:520px; margin:0 auto; padding:16px 18px; display:flex; gap:14px; align-items:center; z-index:700; box-shadow:var(--shadow-lg);">
+  <i class="fa-solid fa-cookie-bite" style="color:var(--gold); font-size:20px;"></i>
+  <span style="font-size:12.8px; flex:1;">We use cookies to improve your experience on EDUCARE. Read our <a class="subtle-link" onclick="notify('Cookie Policy opened')">Cookie Policy</a>.</span>
+  <button class="btn btn-primary btn-sm" onclick="document.getElementById('cookieBar').style.display='none'">Accept</button>
+</div>
+
+<!-- ================= LOGIN / REGISTER MODAL ================= -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="brand" style="font-size:18px;"><div class="brand-mark" style="width:30px;height:30px;font-size:12px;">ED</div>EDUCARE</div>
+      </div>
+      <button class="close-x" onclick="closeOverlay('loginOverlay')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-strip" style="margin-top:6px;">
+        <div class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Log In</div>
+        <div class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Register</div>
+        <div class="tab-btn" id="tabForgot" onclick="switchAuthTab('forgot')">Forgot Password</div>
+      </div>
+
+      <div id="authLogin">
+        <div class="role-tabs" id="roleTabs">
+          <button class="role-tab active" data-role="student"><i class="fa-solid fa-user-graduate"></i><br>Student</button>
+          <button class="role-tab" data-role="teacher"><i class="fa-solid fa-chalkboard-user"></i><br>Teacher</button>
+          <button class="role-tab" data-role="parent"><i class="fa-solid fa-people-roof"></i><br>Parent</button>
+          <button class="role-tab" data-role="admin"><i class="fa-solid fa-user-shield"></i><br>Admin</button>
+        </div>
+        <form onsubmit="doLogin(event)">
+          <div class="form-grid full">
+            <div class="field"><label>Email or Student ID</label><input required placeholder="you@educare.edu.pk"></div>
+            <div class="field"><label>Password</label><input required type="password" placeholder="••••••••"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin:12px 0;">
+            <label class="check-row"><input type="checkbox" style="width:auto;"> Remember me</label>
+            <a class="subtle-link" style="font-size:12.5px;" onclick="switchAuthTab('forgot')">Forgot password?</a>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Log In</button>
+        </form>
+        <div class="divider-or">or continue with</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-ghost btn-block" onclick="notify('Google sign-in coming soon')"><i class="fa-brands fa-google"></i> Google</button>
+          <button class="btn btn-ghost btn-block" onclick="notify('Microsoft sign-in coming soon')"><i class="fa-brands fa-microsoft"></i> Microsoft</button>
+        </div>
+      </div>
+
+      <div id="authRegister" style="display:none;">
+        <form onsubmit="event.preventDefault(); notify('Account created — please log in'); switchAuthTab('login');">
+          <div class="form-grid">
+            <div class="field"><label>Full Name</label><input required></div>
+            <div class="field"><label>Role</label><select><option>Student</option><option>Teacher</option><option>Parent</option></select></div>
+            <div class="field"><label>Email</label><input required type="email"></div>
+            <div class="field"><label>Phone</label><input required></div>
+            <div class="field"><label>Password</label><input required type="password"></div>
+            <div class="field"><label>Confirm Password</label><input required type="password"></div>
+          </div>
+          <label class="check-row" style="margin:14px 0;"><input type="checkbox" required style="width:auto;"> I agree to the Terms &amp; Privacy Policy</label>
+          <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+        </form>
+      </div>
+
+      <div id="authForgot" style="display:none;">
+        <p class="section-sub" style="max-width:none; margin-bottom:16px; font-size:14px;">Enter your registered email and we'll send you a password reset link.</p>
+        <form onsubmit="event.preventDefault(); notify('Password reset link sent to your email');">
+          <div class="field"><label>Email</label><input required type="email"></div>
+          <button class="btn btn-primary btn-block" style="margin-top:16px;" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Reset Link</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SEARCH MODAL ================= -->
+<div class="overlay search-overlay" id="searchOverlay">
+  <div class="modal">
+    <div class="modal-body" style="padding-top:22px;">
+      <div class="field"><input autofocus placeholder="Search courses, teachers, notices..." oninput="doGlobalSearch(this.value)" id="globalSearchInput"></div>
+      <div id="searchResults" style="margin-top:14px; display:flex; flex-direction:column; gap:4px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AI CHATBOT ================= -->
+<button class="ai-fab" onclick="openAI()" title="AI Study Assistant"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-head">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <div style="flex:1;"><b style="font-size:13.5px;">EDUCARE AI Assistant</b><div style="font-size:11px; opacity:.75;">Study help, homework &amp; quizzes</div></div>
+    <button class="close-x" style="background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2); color:#fff;" onclick="closeAI()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="ai-body" id="aiBody">
+    <div class="ai-msg bot">Hi! I'm your AI Study Assistant. I can explain topics, generate quizzes, build a study plan, or help with homework. What are you working on?</div>
+  </div>
+  <div class="ai-suggest">
+    <span class="ai-chip" onclick="aiQuick('Explain Newton\\'s Second Law')">Explain a topic</span>
+    <span class="ai-chip" onclick="aiQuick('Generate a quiz on Chemistry')">Generate quiz</span>
+    <span class="ai-chip" onclick="aiQuick('Build my study plan for exams')">Study plan</span>
+  </div>
+  <div class="ai-input-row">
+    <input placeholder="Ask anything..." id="aiInput" onkeydown="if(event.key==='Enter')aiSend()">
+    <button class="icon-btn" style="border:none;" onclick="aiSend()"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA LAYER (mock, DB-ready shape) ================= */
+const D = {
+  teachers:[
+    {name:'Bilal Ahmed', role:'Physics · Senior Faculty', dept:'Science', exp:'11 yrs', photo:'photo-1560250097-0b93528c311a'},
+    {name:'Sana Malik', role:'Mathematics · HOD', dept:'Science', exp:'14 yrs', photo:'photo-1580489944761-15a19d654956'},
+    {name:'Usman Tariq', role:'English Literature', dept:'Humanities', exp:'8 yrs', photo:'photo-1633332755192-727a05c4013d'},
+    {name:'Hina Farooq', role:'Computer Science', dept:'Technology', exp:'6 yrs', photo:'photo-1573496359142-b8d87734a5a2'},
+    {name:'Ahmed Raza', role:'Chemistry', dept:'Science', exp:'9 yrs', photo:'photo-1519345182560-3f2917c472ef'},
+    {name:'Mahnoor Sheikh', role:'Biology', dept:'Science', exp:'7 yrs', photo:'photo-1544005313-94ddf0286df2'},
+    {name:'Kamran Iqbal', role:'Urdu &amp; Islamiyat', dept:'Humanities', exp:'15 yrs', photo:'photo-1472099645785-5658abf4ff4e'},
+    {name:'Fatima Zahra', role:'Economics', dept:'Commerce', exp:'5 yrs', photo:'photo-1580489944761-15a19d654956'}
+  ],
+  programs:[
+    {name:'Early Years', desc:'Play Group – Prep, Montessori-based learning', img:'photo-1587616211892-b8064ed1adca', dur:'2 Years', size:'Class size 15'},
+    {name:'Primary School', desc:'Grade 1 – 5, national + Cambridge streams', img:'photo-1503676260728-1c00da094a0b', dur:'5 Years', size:'Class size 25'},
+    {name:'Middle School', desc:'Grade 6 – 8, foundation for board exams', img:'photo-1580582932707-520aed937b7b', dur:'3 Years', size:'Class size 30'},
+    {name:'Matriculation', desc:'Grade 9 – 10, Science &amp; Arts groups, board prep', img:'photo-1523240795612-9a054b0db644', dur:'2 Years', size:'Class size 32'},
+    {name:'Intermediate', desc:'Pre-Medical, Pre-Engineering, Commerce, Arts', img:'photo-1524178232363-1fb2b075b655', dur:'2 Years', size:'Class size 35'},
+    {name:'Undergraduate', desc:'BS Computer Science, Business &amp; Sciences', img:'photo-1541339907198-e08756dedf3f', dur:'4 Years', size:'Class size 40'},
+    {name:'Online Campus', desc:'Live &amp; recorded classes for remote learners', img:'photo-1584697964358-3e14ca57658b', dur:'Flexible', size:'Self-paced'},
+    {name:'Vocational', desc:'Skill diplomas — IT, design &amp; trades', img:'photo-1581092160562-40aa08e78837', dur:'6–12 Months', size:'Class size 20'}
+  ],
+  courses:[
+    {name:'Physics — Mechanics Mastery', level:'Grade 10', teacher:'Bilal Ahmed', progress:72, cat:'science'},
+    {name:'Advanced Algebra', level:'Grade 10', teacher:'Sana Malik', progress:58, cat:'science'},
+    {name:'English Essay Writing', level:'Grade 9–10', teacher:'Usman Tariq', progress:85, cat:'arts'},
+    {name:'Intro to Python Programming', level:'Grade 9–12', teacher:'Hina Farooq', progress:40, cat:'tech'},
+    {name:'Organic Chemistry Basics', level:'Intermediate', teacher:'Ahmed Raza', progress:63, cat:'science'},
+    {name:'Human Biology', level:'Intermediate', teacher:'Mahnoor Sheikh', progress:77, cat:'science'},
+    {name:'Micro &amp; Macroeconomics', level:'Intermediate', teacher:'Fatima Zahra', progress:30, cat:'commerce'},
+    {name:'Web Development Bootcamp', level:'Online', teacher:'Hina Farooq', progress:20, cat:'tech'},
+    {name:'Urdu Adab &amp; Composition', level:'Grade 9–10', teacher:'Kamran Iqbal', progress:90, cat:'arts'}
+  ],
+  events:[
+    {d:'22',m:'AUG', title:'Annual Sports Day', desc:'Inter-house athletics, football and cricket finals on the main campus ground.'},
+    {d:'28',m:'AUG', title:'Parent-Teacher Meeting', desc:'Grade 9–10 term progress review, 9 AM – 1 PM.'},
+    {d:'04',m:'SEP', title:'Science &amp; Robotics Fair', desc:'Student project exhibitions judged by industry professionals.'},
+    {d:'12',m:'SEP', title:'Career Guidance Seminar', desc:'University counselors from LUMS, NUST and FAST visit campus.'},
+    {d:'20',m:'SEP', title:'Mid Term Examinations Begin', desc:'Grade 6–12 mid-term exams across all campuses.'},
+    {d:'02',m:'OCT', title:'Annual Function &amp; Prize Distribution', desc:'Celebrating academic and co-curricular excellence.'}
+  ],
+  notices:[
+    {t:'Mid Term Date Sheet Announced for Grade 9–12', tag:'Exams', color:'var(--royal)', time:'2 hours ago'},
+    {t:'Winter Uniform to be effective from 1st November', tag:'General', color:'var(--muted)', time:'1 day ago'},
+    {t:'EDUCARE Merit Scholarship applications now open', tag:'Scholarship', color:'var(--gold)', time:'2 days ago'},
+    {t:'Public Holiday — 6th September (Defence Day)', tag:'Holiday', color:'var(--ok)', time:'3 days ago'},
+    {t:'Grade 8 Result Card available in Student Portal', tag:'Results', color:'var(--royal)', time:'5 days ago'},
+    {t:'Library will remain closed for stock-taking on 25 Aug', tag:'Library', color:'var(--warn)', time:'6 days ago'}
+  ],
+  library:[
+    {t:'A Short History of Pakistan', a:'I.H. Qureshi', s:'Available'},
+    {t:'Concepts of Physics Vol. 1', a:'H.C. Verma', s:'Available'},
+    {t:'Organic Chemistry', a:'Clayden et al.', s:'Issued'},
+    {t:'English Grammar in Use', a:'Raymond Murphy', s:'Available'},
+    {t:'Introduction to Algorithms', a:'CLRS', s:'Reserved'},
+    {t:'Bang, Baang!', a:'Umera Ahmed', s:'Available'},
+    {t:'Calculus Made Easy', a:'Silvanus Thompson', s:'Available'},
+    {t:'Pakistan Studies', a:'M. Ikram Rabbani', s:'Issued'}
+  ]
+};
+const IMG = id => `https://images.unsplash.com/${id}?q=80&w=500&auto=format&fit=crop`;
+
+/* ================= VIEW SWITCHING ================= */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el = document.getElementById('view-'+name);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-links.public-nav a').forEach(a=>a.classList.toggle('active', a.dataset.view===name));
+  window.scrollTo({top:0, behavior:'instant'});
+}
+function goHome(){ if(document.body.classList.contains('in-portal')){ exitPortal(); } showView('home'); }
+
+function enterPortal(role){
+  document.body.classList.add('in-portal');
+  document.getElementById('siteFooter').style.display='none';
+  document.getElementById('cookieBar').style.display='none';
+  showView(role);
+  notify('Signed in as '+role.charAt(0).toUpperCase()+role.slice(1));
+}
+function exitPortal(){
+  document.body.classList.remove('in-portal');
+  document.getElementById('siteFooter').style.display='';
+  showView('home');
+}
+function quickEnter(role){ closeOverlay('loginOverlay'); enterPortal(role); }
+
+/* ================= NAV CLICK BINDING ================= */
+document.querySelectorAll('.nav-links.public-nav a[data-view]').forEach(a=>{
+  a.addEventListener('click', e=>{ e.preventDefault(); showView(a.dataset.view); });
+});
+function toggleMobileNav(){
+  const nav = document.getElementById('publicNav');
+  nav.style.display = (nav.style.display==='flex')?'none':'flex';
+  nav.style.cssText += 'position:absolute; top:76px; left:0; right:0; background:var(--paper); flex-direction:column; padding:10px 20px; border-bottom:1px solid var(--line);';
+}
+
+/* ================= THEME ================= */
+function toggleTheme(){
+  const html = document.documentElement;
+  const cur = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+  document.getElementById('themeIcon').className = cur==='dark' ? 'fa-solid fa-circle-half-stroke' : 'fa-solid fa-moon';
+}
+
+/* ================= TOASTS ================= */
+function notify(msg, icon='circle-check'){
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className='toast';
+  t.innerHTML = `<i class="fa-solid fa-${icon}"></i><span>${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, 3200);
+}
+
+/* ================= MODALS ================= */
+function openOverlay(id){ document.getElementById(id).classList.add('show'); }
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+function openLogin(tab){ openOverlay('loginOverlay'); switchAuthTab(tab||'login'); }
+function openSearch(){ openOverlay('searchOverlay'); document.getElementById('globalSearchInput').focus(); }
+document.querySelectorAll('.overlay').forEach(ov=> ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('show'); }));
+
+function switchAuthTab(tab){
+  ['login','register','forgot'].forEach(t=>{
+    document.getElementById('auth'+t.charAt(0).toUpperCase()+t.slice(1)).style.display = (t===tab)?'block':'none';
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active', t===tab);
+  });
+}
+let selectedRole='student';
+document.querySelectorAll('.role-tab').forEach(rt=>{
+  rt.addEventListener('click', ()=>{
+    document.querySelectorAll('.role-tab').forEach(x=>x.classList.remove('active'));
+    rt.classList.add('active'); selectedRole = rt.dataset.role;
+  });
+});
+function doLogin(e){
+  e.preventDefault();
+  closeOverlay('loginOverlay');
+  enterPortal(selectedRole);
+}
+
+/* ================= ADMISSIONS ================= */
+function submitAdmission(e){
+  e.preventDefault();
+  const appNo = 'EDU-2026-' + Math.floor(100000+Math.random()*899999).toString().slice(0,6);
+  notify('Application submitted — Reference: '+appNo, 'circle-check');
+  e.target.reset();
+}
+function trackApplication(){
+  const v = document.getElementById('trackAppNo').value || 'EDU-2026-000482';
+  document.getElementById('trackResult').innerHTML = `
+    <div class="card" style="padding:22px; margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div><b style="font-family:var(--ff-mono);">${v}</b><div class="section-sub" style="font-size:13px; margin-top:4px;">Applicant: Ayesha Khan · Grade 10 · Science Group</div></div>
+      <span class="pill pill-warn">Under Merit Review</span>
+    </div>`;
+}
+
+/* ================= AI CHATBOT ================= */
+function openAI(){ document.getElementById('aiPanel').classList.add('show'); }
+function closeAI(){ document.getElementById('aiPanel').classList.remove('show'); }
+const aiReplies = {
+  default:"Great question! Based on your Grade 10 syllabus, here's a simple breakdown — I'll structure it in 3 steps with an example, then give you 2 practice questions to check understanding.",
+};
+function aiSend(){
+  const input = document.getElementById('aiInput');
+  const val = input.value.trim();
+  if(!val) return;
+  pushAI(val, 'user');
+  input.value='';
+  setTimeout(()=>{
+    let reply = aiReplies.default;
+    if(/quiz/i.test(val)) reply = "Here's a 5-question quiz on this topic — I'll show one at a time and explain the answer after each attempt. Ready?";
+    if(/plan/i.test(val)) reply = "Here's a 2-week study plan: Physics & Math on Mon/Wed/Fri, English & Chemistry on Tue/Thu, and a full past-paper mock every Saturday.";
+    if(/newton/i.test(val)) reply = "Newton's Second Law: Force = mass × acceleration (F = ma). The net force on an object equals its mass times its acceleration — want a worked example from your textbook?";
+    pushAI(reply, 'bot');
+  }, 500);
+}
+function aiQuick(text){ document.getElementById('aiInput').value=text; aiSend(); }
+function pushAI(text, cls){
+  const body = document.getElementById('aiBody');
+  const div = document.createElement('div');
+  div.className = 'ai-msg '+cls;
+  div.textContent = text;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+/* ================= GLOBAL SEARCH ================= */
+function doGlobalSearch(q){
+  const res = document.getElementById('searchResults');
+  if(!q){ res.innerHTML=''; return; }
+  const pool = [
+    ...D.courses.map(c=>({t:c.name, sub:'Course · '+c.level, action:()=>{closeOverlay('searchOverlay'); showView('courses');}})),
+    ...D.teachers.map(t=>({t:t.name, sub:t.role, action:()=>{closeOverlay('searchOverlay'); showView('teachers');}})),
+    ...D.notices.map(n=>({t:n.t, sub:'Notice · '+n.tag, action:()=>{closeOverlay('searchOverlay'); showView('notices');}}))
+  ];
+  const matches = pool.filter(p=>p.t.toLowerCase().includes(q.toLowerCase())).slice(0,6);
+  res.innerHTML = matches.map((m,i)=>`<div class="notice-row" style="cursor:pointer; border-radius:10px;" onclick="(${''});searchGo(${i})"><i class="fa-solid fa-magnifying-glass" style="color:var(--muted);"></i><div><div style="font-size:13.5px; font-weight:500;">${m.t}</div><div style="font-size:11.5px; color:var(--muted);">${m.sub}</div></div></div>`).join('') || '<p class="section-sub" style="font-size:13px;">No results found.</p>';
+  window.__searchMatches = matches;
+}
+function searchGo(i){ window.__searchMatches[i].action(); }
+
+/* ================= RENDER: PUBLIC CONTENT ================= */
+function renderFeatureGrid(){
+  const feats = [
+    ['fa-user-plus','Online Admissions','Applications, merit lists and status tracking, fully digital.'],
+    ['fa-calendar-check','Smart Attendance','Present, absent, late and leave — with automatic monthly reports.'],
+    ['fa-file-signature','Exams &amp; Results','Schedules, grading, GPA and downloadable report cards.'],
+    ['fa-sack-dollar','Fee Management','Admission, tuition, transport &amp; exam fees with digital receipts.'],
+    ['fa-book','Digital Library','Search, issue and return books from any device.'],
+    ['fa-people-roof','Parent Connect','Real-time visibility into attendance, grades and fee dues.'],
+    ['fa-wand-magic-sparkles','AI Study Tools','Homework help, quiz generation and personalised study plans.'],
+    ['fa-chart-pie','Admin Analytics','Institution-wide dashboards for enrollment, fees and performance.']
+  ];
+  document.getElementById('featureGrid').innerHTML = feats.map(f=>`
+    <div class="card feature-card"><div class="feature-icon"><i class="fa-solid ${f[0]}"></i></div><h4>${f[1]}</h4><p>${f[2]}</p></div>`).join('');
+}
+function renderAIGrid(){
+  const feats = [
+    ['fa-comments','AI Study Assistant','Ask questions in plain language and get syllabus-matched answers.'],
+    ['fa-pen-ruler','AI Homework Helper','Step-by-step guidance without simply giving away the answer.'],
+    ['fa-list-check','AI Quiz Generator','Instant practice quizzes from any chapter or topic.'],
+    ['fa-route','AI Career Guidance','Personalised subject and career suggestions based on performance.']
+  ];
+  document.getElementById('aiFeatureGrid').innerHTML = feats.map(f=>`
+    <div class="card feature-card"><div class="feature-icon"><i class="fa-solid ${f[0]}"></i></div><h4>${f[1]}</h4><p>${f[2]}</p></div>`).join('');
+}
+function renderPrograms(){
+  const html = D.programs.map(p=>`
+    <div class="card program-card">
+      <div class="program-media" style="background-image:url('${IMG(p.img)}');"><span class="tag">${p.dur}</span></div>
+      <div class="program-body"><h4>${p.name}</h4><p class="section-sub" style="font-size:13px;">${p.desc}</p>
+      <div class="program-meta"><span><i class="fa-solid fa-users"></i> ${p.size}</span></div>
+      <button class="btn btn-ghost btn-sm btn-block" onclick="showView('admissions')">Apply</button></div>
+    </div>`).join('');
+  document.getElementById('programGrid').innerHTML = html;
+  document.getElementById('homeProgramGrid').innerHTML = D.programs.slice(0,4).map(p=>`
+    <div class="card program-card">
+      <div class="program-media" style="background-image:url('${IMG(p.img)}');"><span class="tag">${p.dur}</span></div>
+      <div class="program-body"><h4>${p.name}</h4><p class="section-sub" style="font-size:13px;">${p.desc}</p></div>
+    </div>`).join('');
+}
+function renderCourses(filter){
+  const list = filter && filter!=='all' ? D.courses.filter(c=>c.cat===filter) : D.courses;
+  document.getElementById('courseGrid').innerHTML = list.map(c=>`
+    <div class="card course-card">
+      <div class="course-top">
+        <span class="pill pill-ok" style="text-transform:capitalize;">${c.cat}</span>
+        <h4 style="margin-top:10px; font-size:16px;">${c.name}</h4>
+        <div class="section-sub" style="font-size:12.8px;">${c.level} · ${c.teacher}</div>
+        <div class="course-progress-track"><div class="course-progress-fill" style="width:${c.progress}%;"></div></div>
+      </div>
+      <div class="course-foot"><span>${c.progress}% complete</span><a class="subtle-link" onclick="quickEnter('student')">Open</a></div>
+    </div>`).join('');
+}
+function renderCourseFilters(){
+  const cats = ['all','science','arts','tech','commerce'];
+  document.getElementById('courseFilters').innerHTML = cats.map((c,i)=>`<button class="chip-filter ${i===0?'active':''}" onclick="setCourseFilter('${c}', this)">${c.charAt(0).toUpperCase()+c.slice(1)}</button>`).join('');
+}
+function setCourseFilter(cat, el){
+  document.querySelectorAll('#courseFilters .chip-filter').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCourses(cat);
+}
+function renderTeachers(){
+  const html = D.teachers.map(t=>`
+    <div class="card teacher-card">
+      <img class="teacher-photo" src="https://images.unsplash.com/${t.photo}?q=80&w=200&auto=format&fit=crop">
+      <h4>${t.name}</h4><div class="role">${t.role}</div>
+      <div class="meta">${t.dept} · ${t.exp}</div>
+    </div>`).join('');
+  document.getElementById('teacherGrid').innerHTML = html;
+  document.getElementById('leadershipGrid').innerHTML = D.teachers.slice(0,4).map(t=>`
+    <div class="card teacher-card">
+      <img class="teacher-photo" src="https://images.unsplash.com/${t.photo}?q=80&w=200&auto=format&fit=crop">
+      <h4>${t.name}</h4><div class="role">${t.role}</div>
+    </div>`).join('');
+}
+function renderEvents(){
+  document.getElementById('eventGrid').innerHTML = D.events.map(e=>`
+    <div class="card event-card">
+      <div class="event-date"><b>${e.d}</b><span>${e.m}</span></div>
+      <div><h4 style="font-size:15.5px; margin-bottom:6px;">${e.title}</h4><p class="section-sub" style="font-size:13px;">${e.desc}</p></div>
+    </div>`).join('');
+}
+function renderNotices(){
+  const html = D.notices.map(n=>`
+    <div class="notice-row"><span class="notice-dot" style="background:${n.color};"></span>
+      <div style="flex:1;"><div style="font-size:14px; font-weight:500;">${n.t}</div><div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${n.time}</div></div>
+      <span class="pill" style="background:rgba(36,82,201,.1); color:var(--royal);">${n.tag}</span>
+    </div>`).join('');
+  document.getElementById('noticeList').innerHTML = html;
+  document.getElementById('studentNotices').innerHTML = D.notices.slice(0,4).map(n=>`<div class="notice-row" style="padding:10px 4px;"><span class="notice-dot" style="background:${n.color};"></span><div style="font-size:13px;">${n.t}</div></div>`).join('');
+  document.getElementById('parentNotices').innerHTML = D.notices.slice(0,4).map(n=>`<div class="notice-row" style="padding:10px 4px;"><span class="notice-dot" style="background:${n.color};"></span><div style="font-size:13px;">${n.t}</div></div>`).join('');
+}
+function animateCounters(){
+  const targets = {statStudents:18420, statTeachers:860, statPass:96};
+  Object.keys(targets).forEach(id=>{
+    let cur=0; const end=targets[id]; const step=Math.ceil(end/60);
+    const el = document.getElementById(id);
+    const iv = setInterval(()=>{ cur=Math.min(cur+step, end); el.textContent = id==='statPass' ? cur+'%' : cur.toLocaleString(); if(cur>=end) clearInterval(iv); }, 20);
+  });
+}
+
+/* ================= SVG CHART HELPERS ================= */
+function svgLine(id, points, color, w=460, h=190, showArea=true){
+  const el = document.getElementById(id); if(!el) return;
+  const max = Math.max(...points)*1.15, min = 0;
+  const pad=20;
+  const step = (w-pad*2)/(points.length-1);
+  const coords = points.map((p,i)=>[pad+i*step, h-pad - ((p-min)/(max-min))*(h-pad*2)]);
+  const path = coords.map((c,i)=> (i===0?'M':'L')+c[0]+','+c[1]).join(' ');
+  const area = path + ` L${coords[coords.length-1][0]},${h-pad} L${coords[0][0]},${h-pad} Z`;
+  el.innerHTML = `
+    ${showArea?`<path d="${area}" fill="${color}" opacity="0.12"></path>`:''}
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    ${coords.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="3.4" fill="${color}"></circle>`).join('')}
+  `;
+}
+function svgBar(id, data, labels, color, w=460, h=190){
+  const el = document.getElementById(id); if(!el) return;
+  const max = Math.max(...data)*1.2;
+  const pad=24, gap=14;
+  const bw = (w-pad*2-gap*(data.length-1))/data.length;
+  let bars='';
+  data.forEach((v,i)=>{
+    const bh = (v/max)*(h-50);
+    const x = pad + i*(bw+gap);
+    const y = h-34-bh;
+    bars += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${color}" opacity="${0.55+ (i/data.length)*0.45}"></rect>
+    <text x="${x+bw/2}" y="${h-14}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="IBM Plex Mono">${labels[i]}</text>`;
+  });
+  el.innerHTML = bars;
+}
+function svgDonut(id, segments, w=220, h=220){
+  const el = document.getElementById(id); if(!el) return;
+  const total = segments.reduce((a,b)=>a+b.v,0);
+  const cx=w/2, cy=h/2, r=80, stroke=26;
+  let offset=0, circles='';
+  segments.forEach(s=>{
+    const frac = s.v/total;
+    const dash = frac * 2*Math.PI*r;
+    circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.c}" stroke-width="${stroke}" stroke-dasharray="${dash} ${2*Math.PI*r-dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"></circle>`;
+    offset += dash;
+  });
+  el.innerHTML = circles + `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="22" font-family="IBM Plex Mono" font-weight="700" fill="var(--ink)">${total}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="10.5" fill="var(--muted)">Total</text>`;
+}
+
+/* ================= STUDENT PORTAL RENDER ================= */
+document.querySelectorAll('#view-student [data-stab]').forEach(link=>{
+  link.addEventListener('click', ()=>{
+    document.querySelectorAll('#view-student [data-stab]').forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('#view-student main > div[id^="s-"]').forEach(d=>d.style.display='none');
+    document.getElementById('s-'+link.dataset.stab).style.display='block';
+  });
+});
+function renderStudentPortal(){
+  svgLine('attChart', [88,91,86,94,90,94], '#2452C9');
+  document.getElementById('miniTimetable').innerHTML = [
+    ['8:00','Physics','Rm 204'],['9:00','Mathematics','Rm 118'],['10:00','English','Rm 302'],['11:20','Chemistry Lab','Lab 2']
+  ].map(t=>`<div class="notice-row" style="padding:10px 4px;"><span style="font-family:var(--ff-mono); font-size:12px; color:var(--muted); width:52px;">${t[0]}</span><div style="flex:1; font-size:13.5px;">${t[1]}</div><span style="font-size:11.5px; color:var(--muted);">${t[2]}</span></div>`).join('');
+  const assigns = [
+    ['Physics — Chapter 6 Problems','Bilal Ahmed','20 Aug','pill-warn','Pending'],
+    ['English Essay — My Ambition','Usman Tariq','21 Aug','pill-warn','Pending'],
+    ['Math — Quadratic Equations Sheet','Sana Malik','23 Aug','pill-warn','Pending'],
+    ['Chemistry Lab Report','Ahmed Raza','15 Aug','pill-ok','Submitted']
+  ];
+  const assignRows = assigns.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td><span class="pill ${a[3]}">${a[4]}</span></td></tr>`).join('');
+  document.getElementById('assignTable').innerHTML = `<tr><th>Assignment</th><th>Teacher</th><th>Due</th><th>Status</th></tr>${assignRows}`;
+  document.getElementById('assignTableFull').innerHTML = `<tr><th>Assignment</th><th>Teacher</th><th>Due</th><th>Status</th></tr>${assignRows}${assignRows}`;
+
+  // calendar
+  const cal = document.getElementById('calendarGrid');
+  const days = Array.from({length:31},(_,i)=>i+1);
+  const states = days.map(()=> ['P','P','P','A','P','L','P'][Math.floor(Math.random()*7)] );
+  cal.innerHTML = days.map((d,i)=>{
+    const s = states[i]; const color = s==='P'?'var(--ok)':s==='A'?'var(--bad)':s==='L'?'var(--warn)':'var(--muted)';
+    return `<div style="aspect-ratio:1; border-radius:8px; background:${color}22; color:${color}; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--ff-mono); font-size:11px; font-weight:600;">${d}<span style="font-size:9px;">${s}</span></div>`;
+  }).join('');
+  document.getElementById('parentCalendar') && (document.getElementById('parentCalendar').innerHTML = cal.innerHTML);
+
+  // timetable full
+  const days2 = ['Mon','Tue','Wed','Thu','Fri'];
+  const periods = ['8:00','9:00','10:00','11:20','12:20','1:20'];
+  const subjects = ['Physics','Math','English','Chemistry','Computer Sci','Urdu','Biology','P.E.'];
+  let tbl = '<table><tr><th>Time</th>'+days2.map(d=>`<th>${d}</th>`).join('')+'</tr>';
+  periods.forEach(p=>{ tbl += `<tr><td style="font-family:var(--ff-mono); color:var(--muted);">${p}</td>`+days2.map(()=>`<td>${subjects[Math.floor(Math.random()*subjects.length)]}</td>`).join('')+'</tr>'; });
+  tbl+='</table>';
+  document.getElementById('fullTimetable').innerHTML = tbl;
+
+  // results
+  const subs = [['Physics',88,'A'],['Mathematics',92,'A+'],['English',79,'B+'],['Chemistry',85,'A'],['Computer Science',95,'A+'],['Urdu',81,'A-']];
+  const resultRows = subs.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}/100</td><td><span class="pill pill-ok">${s[2]}</span></td></tr>`).join('');
+  document.getElementById('resultTable').innerHTML = `<tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>${resultRows}`;
+  document.getElementById('parentResultTable').innerHTML = `<tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>${resultRows}`;
+  svgDonut('donutChart', [{v:4,c:'#2452C9'},{v:2,c:'#C9A24B'}]);
+
+  document.getElementById('examScheduleTable').innerHTML = `<tr><th>Subject</th><th>Date</th><th>Time</th><th>Room</th></tr>
+    <tr><td>Physics</td><td>20 Sep 2026</td><td>9:00 AM</td><td>Hall A</td></tr>
+    <tr><td>Mathematics</td><td>22 Sep 2026</td><td>9:00 AM</td><td>Hall A</td></tr>
+    <tr><td>Chemistry</td><td>24 Sep 2026</td><td>9:00 AM</td><td>Hall B</td></tr>`;
+
+  const feeRows = [['Admission Fee','25,000','25,000','0','pill-ok','Paid'],['August Tuition','7,500','7,500','0','pill-ok','Paid'],['September Tuition','7,500','0','7,500','pill-bad','Due 25 Aug'],['Transport Fee','3,000','3,000','0','pill-ok','Paid'],['Exam Fee','1,500','500','1,000','pill-warn','Partial']];
+  const feeHtml = `<tr><th>Head</th><th>Amount</th><th>Paid</th><th>Due</th><th>Status</th></tr>${feeRows.map(f=>`<tr><td>${f[0]}</td><td>PKR ${f[1]}</td><td>PKR ${f[2]}</td><td>PKR ${f[3]}</td><td><span class="pill ${f[4]}">${f[5]}</span></td></tr>`).join('')}`;
+  document.getElementById('feeTable').innerHTML = feeHtml;
+  document.getElementById('parentFeeTable').innerHTML = feeHtml;
+
+  document.getElementById('libraryGrid').innerHTML = D.library.map(b=>`
+    <div class="card" style="padding:16px;"><i class="fa-solid fa-book-open" style="color:var(--royal); font-size:18px;"></i>
+    <h4 style="font-size:14px; margin:10px 0 4px;">${b.t}</h4><div class="section-sub" style="font-size:12px;">${b.a}</div>
+    <span class="pill ${b.s==='Available'?'pill-ok':b.s==='Issued'?'pill-bad':'pill-warn'}" style="margin-top:10px; display:inline-block;">${b.s}</span></div>`).join('');
+
+  document.getElementById('parentActivity').innerHTML = [
+    'Ayesha submitted Chemistry Lab Report','Attendance marked Present — 18 Aug','Mid-term result published','Fee reminder: September tuition due'
+  ].map(a=>`<div class="notice-row" style="padding:10px 4px;"><i class="fa-regular fa-circle-check" style="color:var(--ok); width:16px;"></i><span style="font-size:13px;">${a}</span></div>`).join('');
+}
+function filterLibrary(q){
+  const cards = document.querySelectorAll('#libraryGrid > div');
+  cards.forEach(c=> c.style.display = c.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none');
+}
+function sendParentMsg(){
+  const inp = document.getElementById('parentMsgInput');
+  if(!inp.value.trim()) return;
+  const body = inp.closest('.card').querySelector('div[style*="flex-direction:column"]');
+  const div = document.createElement('div'); div.className='ai-msg user'; div.style.alignSelf='flex-end'; div.textContent = inp.value;
+  body.appendChild(div); inp.value='';
+  notify('Message sent to teacher');
+}
+
+/* ================= TEACHER PORTAL RENDER ================= */
+document.querySelectorAll('#view-teacher [data-ttab]').forEach(link=>{
+  link.addEventListener('click', ()=>{
+    document.querySelectorAll('#view-teacher [data-ttab]').forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('#view-teacher main > div[id^="t-"]').forEach(d=>d.style.display='none');
+    document.getElementById('t-'+link.dataset.ttab).style.display='block';
+  });
+});
+function renderTeacherPortal(){
+  svgBar('teacherBarChart', [78,82,74,88], ['10-A','10-B','9-A','9-B'], '#2452C9');
+  document.getElementById('teacherSchedule').innerHTML = [
+    ['8:00','Grade 10-A','Physics'],['9:00','Grade 9-B','Physics'],['11:20','Grade 10-B','Physics Lab'],['1:20','Grade 9-A','Physics']
+  ].map(t=>`<div class="notice-row" style="padding:10px 4px;"><span style="font-family:var(--ff-mono); font-size:12px; color:var(--muted); width:52px;">${t[0]}</span><div style="flex:1; font-size:13.5px;">${t[1]}</div><span style="font-size:11.5px; color:var(--muted);">${t[2]}</span></div>`).join('');
+
+  document.getElementById('teacherClassGrid').innerHTML = ['10-A','10-B','9-A','9-B'].map(c=>`
+    <div class="card panel"><div class="panel-head"><h3>Grade ${c} — Physics</h3><span class="pill pill-ok">34 students</span></div>
+    <div class="section-sub" style="font-size:13px;">Avg attendance 93% · Last graded: Quiz 4</div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="notify('Opened Grade ${c} class roster')">View Roster</button></div>`).join('');
+
+  const names = ['Ayesha Khan','Zainab Ali','Hassan Raza','Bilal Yousuf','Fatima Noor','Ahmed Malik','Sara Iqbal','Usman Ghani'];
+  document.getElementById('markAttendanceTable').innerHTML = `<tr><th>Roll No.</th><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th></tr>` +
+    names.map((n,i)=>`<tr><td style="font-family:var(--ff-mono);">2026-${1040+i}</td><td>${n}</td>
+    <td><input type="radio" name="att${i}" checked></td><td><input type="radio" name="att${i}"></td><td><input type="radio" name="att${i}"></td><td><input type="radio" name="att${i}"></td></tr>`).join('');
+
+  document.getElementById('teacherAssignTable').innerHTML = `<tr><th>Title</th><th>Class</th><th>Due Date</th><th>Submissions</th></tr>
+    <tr><td>Chapter 6 Problems</td><td>Grade 10-A</td><td>20 Aug</td><td>28 / 34</td></tr>
+    <tr><td>Lab Report — Optics</td><td>Grade 10-B</td><td>22 Aug</td><td>19 / 33</td></tr>
+    <tr><td>Revision Worksheet</td><td>Grade 9-A</td><td>19 Aug</td><td>30 / 31</td></tr>`;
+
+  document.getElementById('gradebookTable').innerHTML = `<tr><th>Roll No.</th><th>Student</th><th>Quiz (20)</th><th>Mid Term (80)</th><th>Total</th><th>Grade</th></tr>` +
+    names.map((n,i)=>{ const q=Math.floor(14+Math.random()*6), m=Math.floor(55+Math.random()*24), t=q+m; const g = t>90?'A+':t>80?'A':t>70?'B+':'B';
+    return `<tr><td style="font-family:var(--ff-mono);">2026-${1040+i}</td><td>${n}</td><td>${q}</td><td>${m}</td><td>${t}</td><td><span class="pill pill-ok">${g}</span></td></tr>`; }).join('');
+
+  document.getElementById('teacherAnnounceList').innerHTML = [
+    ['Quiz 5 postponed to Friday','2 days ago'],['Please bring calculators for Monday\\'s test','5 days ago']
+  ].map(a=>`<div class="notice-row"><i class="fa-solid fa-bullhorn" style="color:var(--royal);"></i><div style="flex:1;">${a[0]}</div><span style="font-size:11.5px; color:var(--muted);">${a[1]}</span></div>`).join('');
+}
+
+/* ================= PARENT PORTAL TABS ================= */
+document.querySelectorAll('#view-parent [data-ptab]').forEach(link=>{
+  link.addEventListener('click', ()=>{
+    document.querySelectorAll('#view-parent [data-ptab]').forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('#view-parent main > div[id^="p-"]').forEach(d=>d.style.display='none');
+    document.getElementById('p-'+link.dataset.ptab).style.display='block';
+  });
+});
+
+/* ================= ADMIN DASHBOARD RENDER ================= */
+document.querySelectorAll('#view-admin [data-atab]').forEach(link=>{
+  link.addEventListener('click', ()=>{
+    document.querySelectorAll('#view-admin [data-atab]').forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('#view-admin main > div[id^="a-"]').forEach(d=>d.style.display='none');
+    document.getElementById('a-'+link.dataset.atab).style.display='block';
+  });
+});
+function renderAdminPortal(){
+  svgLine('adminLineChart', [15200,15600,16100,16400,16900,17300,17600,17950,18100,18250,18350,18420], '#2452C9');
+  svgDonut('adminDonut', [{v:142,c:'#2452C9'},{v:20,c:'#C9A24B'},{v:8,c:'#d1453b'}]);
+
+  document.getElementById('activityTable').innerHTML = `<tr><th>Event</th><th>User</th><th>Time</th></tr>
+    <tr><td>New admission approved — Grade 6</td><td>Admissions Office</td><td>10 min ago</td></tr>
+    <tr><td>Fee payment received — PKR 7,500</td><td>Zain Khan (Parent)</td><td>32 min ago</td></tr>
+    <tr><td>Mid-term result published — Grade 10</td><td>Examination Cell</td><td>1 hr ago</td></tr>
+    <tr><td>New teacher onboarded — Computer Science</td><td>HR Department</td><td>3 hrs ago</td></tr>`;
+
+  const studentNames = ['Ayesha Khan','Zainab Ali','Hassan Raza','Bilal Yousuf','Fatima Noor','Ahmed Malik','Sara Iqbal','Usman Ghani','Ali Hamza','Mehak Fatima'];
+  document.getElementById('studentDirTable').innerHTML = `<tr><th>Roll No.</th><th>Name</th><th>Class</th><th>Attendance</th><th>Fee Status</th><th>Status</th></tr>` +
+    studentNames.map((n,i)=>`<tr><td style="font-family:var(--ff-mono);">2026-${1040+i}</td><td>${n}</td><td>Grade ${9+ (i%4)}-${['A','B'][i%2]}</td><td>${(88+Math.random()*10).toFixed(1)}%</td><td><span class="pill ${i%3===0?'pill-bad':'pill-ok'}">${i%3===0?'Due':'Paid'}</span></td><td><span class="pill pill-ok">Active</span></td></tr>`).join('');
+
+  document.getElementById('teacherDirTable').innerHTML = `<tr><th>ID</th><th>Name</th><th>Department</th><th>Experience</th><th>Classes</th></tr>` +
+    D.teachers.map((t,i)=>`<tr><td style="font-family:var(--ff-mono);">EDU-TCH-0${220+i}</td><td>${t.name}</td><td>${t.dept}</td><td>${t.exp}</td><td>4</td></tr>`).join('');
+
+  document.getElementById('admissionDirTable').innerHTML = `<tr><th>App No.</th><th>Applicant</th><th>Class Applied</th><th>Date</th><th>Status</th></tr>
+    <tr><td>EDU-2026-000482</td><td>Ayesha Khan</td><td>Grade 10</td><td>03 Aug 2026</td><td><span class="pill pill-warn">Merit Review</span></td></tr>
+    <tr><td>EDU-2026-000481</td><td>Zain Ahmed</td><td>Grade 6</td><td>02 Aug 2026</td><td><span class="pill pill-ok">Approved</span></td></tr>
+    <tr><td>EDU-2026-000480</td><td>Meerab Fatima</td><td>Play Group</td><td>01 Aug 2026</td><td><span class="pill pill-ok">Approved</span></td></tr>
+    <tr><td>EDU-2026-000479</td><td>Hamza Sheikh</td><td>Intermediate</td><td>31 Jul 2026</td><td><span class="pill pill-bad">Waitlisted</span></td></tr>`;
+
+  document.getElementById('classGrid').innerHTML = ['Grade 9-A','Grade 9-B','Grade 10-A','Grade 10-B','Grade 11 Pre-Med','Grade 12 Pre-Eng'].map(c=>`
+    <div class="card panel"><div class="panel-head"><h3>${c}</h3><span class="pill pill-ok">32 students</span></div>
+    <div class="section-sub" style="font-size:13px;">Class Teacher: ${D.teachers[Math.floor(Math.random()*D.teachers.length)].name}</div></div>`).join('');
+
+  document.getElementById('feeDirTable').innerHTML = `<tr><th>Head</th><th>Collected</th><th>Pending</th><th>Collection %</th></tr>
+    <tr><td>Admission Fee</td><td>PKR 48.2M</td><td>PKR 2.1M</td><td>96%</td></tr>
+    <tr><td>Tuition Fee</td><td>PKR 76.5M</td><td>PKR 9.8M</td><td>89%</td></tr>
+    <tr><td>Transport Fee</td><td>PKR 11.2M</td><td>PKR 1.4M</td><td>89%</td></tr>
+    <tr><td>Exam Fee</td><td>PKR 6.1M</td><td>PKR 0.9M</td><td>87%</td></tr>`;
+
+  document.getElementById('examDirTable').innerHTML = `<tr><th>Exam</th><th>Classes</th><th>Start Date</th><th>Status</th></tr>
+    <tr><td>Mid Term Examination</td><td>Grade 6–12</td><td>20 Sep 2026</td><td><span class="pill pill-warn">Scheduled</span></td></tr>
+    <tr><td>Monthly Test — August</td><td>Grade 1–5</td><td>26 Aug 2026</td><td><span class="pill pill-ok">Completed</span></td></tr>
+    <tr><td>Final Board Prep Mocks</td><td>Grade 9 &amp; 10</td><td>10 Nov 2026</td><td><span class="pill pill-warn">Scheduled</span></td></tr>`;
+
+  document.getElementById('libraryDirTable').innerHTML = `<tr><th>Title</th><th>Author</th><th>Copies</th><th>Status</th></tr>` +
+    D.library.map(b=>`<tr><td>${b.t}</td><td>${b.a}</td><td>${2+Math.floor(Math.random()*5)}</td><td><span class="pill ${b.s==='Available'?'pill-ok':b.s==='Issued'?'pill-bad':'pill-warn'}">${b.s}</span></td></tr>`).join('');
+
+  document.getElementById('eventDirTable').innerHTML = `<tr><th>Event</th><th>Date</th><th>Campus</th></tr>` +
+    D.events.map(e=>`<tr><td>${e.title}</td><td>${e.d} ${e.m} 2026</td><td>Main Campus</td></tr>`).join('');
+
+  document.getElementById('noticeDirTable').innerHTML = `<tr><th>Notice</th><th>Category</th><th>Posted</th></tr>` +
+    D.notices.map(n=>`<tr><td>${n.t}</td><td>${n.tag}</td><td>${n.time}</td></tr>`).join('');
+
+  svgBar('reportBar', [78,82,74,88,91,69], ['6','7','8','9','10','11'], '#C9A24B', 420, 220);
+  svgLine('reportLine', [90,92,89,94,91,95,93], '#2452C9', 420, 220);
+}
+function filterAdminTable(id, q){
+  document.querySelectorAll('#'+id+' tr').forEach((r,i)=>{ if(i===0) return; r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'; });
+}
+
+/* ================= INIT ================= */
+renderFeatureGrid(); renderAIGrid(); renderPrograms(); renderCourseFilters(); renderCourses(); renderTeachers();
+renderEvents(); renderNotices(); animateCounters();
+renderStudentPortal(); renderTeacherPortal(); renderAdminPortal();
+</script>
+</body>
+</html>
